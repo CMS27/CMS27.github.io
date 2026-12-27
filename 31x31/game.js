@@ -14,12 +14,13 @@ const LINES = {
   before: ["rest while you can. january is coming.", "i'm already warm. i've been warm since 2019."],
   todo: ["the floor is right there. go kiss it.", "your push-ups won't do themselves. i checked.", "i took off my tie for this. respect the chest.", "less scrolling, more pushing.", "you have two arms. use them."],
   missed: ["yesterday i waited for you. alone. shirtless.", "a red box. my left pec is crying too.", "it's fine. i'm not angry. just very, very big."],
+  less: ["fewer than planned, still more than the couch.", "a small set is still a set. see you tomorrow."],
   done: ["YES! your chest just sent me a thank you note.", "beautiful. same time tomorrow?", "that's it. sleeves are now optional.", "i felt that from here."],
   joker: ["a joker. bold. i respect the paperwork.", "joker accepted. my abs salute your abs."],
   goal: ["31 IN A ROW! take my sunglasses. no wait, keep off my sunglasses.", "31! the student has become the wardrobe."],
   after: ["january is over. the biceps are forever."],
 };
-const LOOKS = { hello: ["flex", "happy"], before: ["hips", "happy"], todo: ["hips", "happy"], missed: ["hips", "sad"], done: ["flex", "happy"], joker: ["flex", "happy"], goal: ["cheer", "proud"], after: ["cheer", "proud"] };
+const LOOKS = { hello: ["flex", "happy"], before: ["hips", "happy"], todo: ["hips", "happy"], missed: ["hips", "sad"], less: ["hips", "happy"], done: ["flex", "happy"], joker: ["flex", "happy"], goal: ["cheer", "proud"], after: ["cheer", "proud"] };
 
 // Which player this browser is. Anyone can tap an existing profile, so a new phone is no problem.
 let meId = null;
@@ -90,13 +91,13 @@ function renderToday(me, sum) {
     $("day-title").textContent = `day ${day}: cleared!`;
     $("day-text").textContent = (joker ? `joker played: ${me.move}.` : `${now.reps} push-ups in the bag.`) + (next ? ` tomorrow: ${next.target} push-ups.` : "");
     $("whatsapp").href = "https://wa.me/?text=" + encodeURIComponent(shareText(me, sum));
-    coach(joker ? "joker" : now.reps >= GOAL ? "goal" : "done");
+    coach(joker ? "joker" : now.reps >= GOAL ? "goal" : now.reps < now.target ? "less" : "done");
   } else {
     if (shownTarget !== now.target) { shownTarget = now.target; reps = now.target; }
     $("day-title").textContent = `day ${day} of ${DAYS}`;
-    $("day-text").textContent = `hey ${me.name}, today's target is ${now.target} in a row. did more? add them.`;
+    $("day-text").textContent = `hey ${me.name}, today's target is ${now.target} in a row. did more, or less? adjust the number.`;
     $("reps").textContent = reps;
-    $("reps-less").disabled = reps <= now.target;
+    $("reps-less").disabled = reps <= 1;
     $("use-joker").disabled = !!me.joker;
     $("use-joker").textContent = me.joker ? `joker already played on day ${me.joker}` : "can't do push-ups today? play your joker";
     coach(sum.days[day - 2]?.state === "missed" ? "missed" : "todo");
@@ -226,7 +227,7 @@ $("use-joker").onclick = () => $("joker").showModal();
 $("switch").onclick = () => { if (!busy) { setMe(null); render(); } };
 $("start-less").onclick = () => { start = Math.max(1, start - 1); $("start").textContent = start; };
 $("start-more").onclick = () => { start = Math.min(200, start + 1); $("start").textContent = start; };
-$("reps-less").onclick = () => { reps--; render(); };
+$("reps-less").onclick = () => { reps = Math.max(1, reps - 1); render(); };
 $("reps-more").onclick = () => { reps = Math.min(500, reps + 1); render(); };
 $("done").onclick = () => clearDay({ ["log/d" + day]: reps }, reps);
 $("undo").onclick = () => {
@@ -258,8 +259,8 @@ const clean = all => Object.fromEntries(Object.entries(all).filter(([, p]) => p 
 async function begin() {
   try { store = await connect(); }
   catch (e) { coach("missed"); $("speech").textContent = "i can't reach the scoreboard. reload the page?"; return; }
-  const asked = store.demo && Number(new URLSearchParams(location.search).get("day"));   // demo only: ?day=12 to time travel
-  if (asked) day = asked;
+  const asked = store.demo && new URLSearchParams(location.search).get("day");   // demo only: ?day=12 to time travel
+  if (asked) day = Number(asked);
   notice("");
   store.watch(all => { players = clean(all); render(); }, () => notice("lost contact with the scoreboard. reload the page."));
   // If the page stays open past midnight, move on to the new day.
