@@ -180,7 +180,7 @@ function drawMascot(pose, mood) {
   // hair behind, neck, head
   g.oval(40, 13.500, 11.500, 12.500, HAIR).rect(28.500, 13, 23, 15.500, HAIR);
   for (const x of [30, 31.700, 48, 49.700]) g.rect(x, 13, .5, 14.500, x < 40 ? "#a3693f" : "#5a3319");
-  g.rect(35, 21, 10, 9, D);
+  g.rect(35, 21, 10, 10, S).oval(40, 24, 5, 2.600, "#e3a075");
   g.oval(40, 15, 7.700, 10, S);
   g.oval(40, 15, 7.700, 10, STUBBLE, (x, y) => y > 23.200 - (x - 40) ** 2 * .14);
   g.oval(40, 8, 9, 6.500, HAIR, (x, y) => y < 5 + Math.abs(x - 39) * .75);
