@@ -1,0 +1,11 @@
+# Menu shown at the top of every page.
+- title: home
+  url: /
+- title: research
+  url: /research/
+- title: teaching
+  url: /teaching/
+- title: cv
+  url: /CV_CMS_July2025.pdf   # change this line when you upload a new CV
+- title: contact
+  url: /contact/

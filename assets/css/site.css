@@ -1,0 +1,140 @@
+:root {
+  --bg: #fff;
+  --text: #2b3238;
+  --muted: #646d75;
+  --line: #e3e7ea;
+  --accent: #1c728c;
+  --mark: #52adc8;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #15191c;
+  --text: #dde2e5;
+  --muted: #98a2a9;
+  --line: #2c3338;
+  --accent: #74c4dc;
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  max-width: 46rem;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--text);
+  font: 1.0625rem/1.65 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; text-underline-offset: .2em; }
+:focus-visible { outline: 2px solid var(--mark); outline-offset: 3px; border-radius: 2px; }
+
+p { margin: 0 0 1rem; }
+
+/* header */
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .25rem 1.25rem;
+  padding: 2.25rem 0 1.25rem;
+  border-bottom: 1px solid var(--line);
+}
+.site-name { margin-right: auto; color: var(--text); font-size: 1.2rem; font-weight: 700; }
+.site-header nav { display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
+.site-header nav a { padding: .35rem 0; color: var(--muted); font-size: .95rem; }
+.site-header nav a:hover { color: var(--text); }
+.site-header nav a[aria-current] {
+  color: var(--text);
+  text-decoration: underline 2px var(--mark);
+  text-underline-offset: .4em;
+}
+.theme-toggle { align-self: center; display: flex; padding: .5rem; margin-right: -.5rem; border: 0; background: none; color: var(--muted); cursor: pointer; }
+.theme-toggle:hover { color: var(--text); }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 1rem; top: .5rem; }
+
+/* content */
+main { flex: 1; padding: 3rem 0; overflow-wrap: break-word; }
+h1, h2, h3 { line-height: 1.3; text-wrap: balance; }
+h1 { margin: 0 0 1.5rem; font-size: 1.75rem; }
+h2 {
+  margin: 3rem 0 1.5rem;
+  padding-bottom: .5rem;
+  border-bottom: 1px solid var(--line);
+  font-size: 1.35rem;
+}
+h1 + section h2 { margin-top: 0; }
+
+.intro { display: flex; align-items: flex-start; gap: 2.5rem; }
+.intro img { flex: none; width: 200px; height: 200px; border-radius: 50%; object-fit: cover; }
+
+/* papers and courses */
+.entry { margin-bottom: 2rem; }
+.entry h3 { margin: 0 0 .25rem; font-size: 1.0625rem; font-weight: 650; }
+.entry p { margin: 0 0 .2rem; }
+.meta, .venue, .award { font-size: .95rem; }
+.meta { color: var(--muted); }
+.venue cite { font-weight: 600; }
+.links { display: flex; flex-wrap: wrap; gap: .5rem; }
+.entry .links { margin-top: .6rem; }
+.links a, .links button {
+  padding: .15rem .8rem;
+  border: 1px solid var(--accent);
+  border-radius: 1rem;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-size: .85rem;
+  cursor: pointer;
+}
+.links a:hover, .links button:hover, .links button[aria-expanded="true"] {
+  background: var(--accent);
+  color: var(--bg);
+  text-decoration: none;
+}
+.entry .abstract { margin-top: .8rem; padding-left: 1rem; border-left: 2px solid var(--mark); font-size: .95rem; }
+.abstract p + p { margin-top: .6rem; }
+.js .abstract:not(.open), html:not(.js) button { display: none; }
+
+blockquote { margin: 3.5rem 0 0; color: var(--muted); font-size: .95rem; font-style: italic; text-align: center; }
+
+.site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem 1.5rem;
+  padding: 1.25rem 0 2.5rem;
+  border-top: 1px solid var(--line);
+  font-size: .95rem;
+}
+
+@media (max-width: 48rem) {
+  .site-header nav { order: 1; width: 100%; }
+  .intro { gap: 1.75rem; }
+  .intro img { width: 160px; height: 160px; }
+}
+
+@media (max-width: 36rem) {
+  body { padding: 0 1.25rem; }
+  .links a, .links button { padding: .3rem .9rem; }
+  .site-header { padding-top: 1.5rem; }
+  main { padding: 2rem 0; }
+  .intro { flex-direction: column; gap: 1.5rem; }
+  .intro img { width: 150px; height: 150px; }
+}
+
+@media (max-width: 22rem) {
+  .site-header nav { gap: 0 .8rem; }
+}
+
+@media print {
+  .site-header nav, .site-footer, .skip, .links button { display: none; }
+  .js .abstract:not(.open) { display: block; }
+}

@@ -1,0 +1,39 @@
+---
+layout: default
+---
+<h1>{{ page.title }}</h1>
+{{ content }}
+{% for group in site.data.research %}
+<section>
+  <h2>{{ group.section }}</h2>
+  {% for paper in group.papers %}
+  <article class="entry">
+    <h3>{{ paper.title }}</h3>
+    {% if paper.with %}
+    <p class="meta">with {% for name in paper.with %}{% assign url = site.data.coauthors[name] %}{% if url %}<a href="{{ url | escape }}">{{ name }}</a>{% else %}{{ name }}{% endif %}{% if forloop.last %}{% elsif forloop.rindex == 2 %} and {% else %}, {% endif %}{% endfor %}</p>
+    {% endif %}
+    {% if paper.journal %}
+    <p class="venue"><cite>{{ paper.journal }}</cite>{% if paper.details %}, {{ paper.details }}{% endif %}</p>
+    {% endif %}
+    {% for award in paper.awards %}
+    <p class="award">{{ award }}</p>
+    {% endfor %}
+    {% if paper.abstract or paper.links %}
+    {% capture id %}abstract-{{ group.section | slugify }}-{{ forloop.index }}{% endcapture %}
+    <p class="links">
+      {% if paper.abstract %}<button class="abstract-toggle" type="button" aria-expanded="false" aria-controls="{{ id }}">abstract</button>{% endif %}
+      {% for link in paper.links %}
+      <a href="{{ link.url | escape }}">{{ link.name }}</a>
+      {% endfor %}
+    </p>
+    {% endif %}
+    {% if paper.abstract %}
+    <div class="abstract" id="{{ id }}">
+      <p>{{ paper.abstract | smartify }}</p>
+      {% if paper.note %}<p><em>{{ paper.note | smartify }}</em></p>{% endif %}
+    </div>
+    {% endif %}
+  </article>
+  {% endfor %}
+</section>
+{% endfor %}

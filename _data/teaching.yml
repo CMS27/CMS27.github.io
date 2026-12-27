@@ -1,0 +1,59 @@
+# Everything on the teaching page. Only the title is required.
+
+- section: bocconi university
+  courses:
+    - title: Finance with AI
+      years: since 2022
+      role: course director
+      place: Master in Data Science and Business Analytics (2nd year)
+      awards:
+        - Teaching Innovation Award (2023)
+        - "Course Performance Index: 9.63 and 9.40 (2025); 9.92 and 9.74 (2026)"
+      links:
+        - {name: master's website, url: "https://www.unibocconi.eu/wps/wcm/connect/bocconi/sitopubblico_en/navigation+tree/home/programs/master+of+science/data+science+and+business+analytics/"}
+        - {name: data pc lab, url: "https://www.dropbox.com/s/jpx7eqcvriecd8o/Data_PCLab1_Stock.csv?dl=0"}
+
+    - title: Financial Markets and Institutions
+      years: since 2022
+      role: lecturer
+      links:
+        - {name: course page, url: "https://didattica.unibocconi.it/ts/tsn_anteprima.php?cod_ins=30006&anno=2022&IdPag=6621#classe32"}
+
+- section: sciencespo, paris
+  courses:
+    - title: Numerical Methods
+      years: "2020"
+      role: lecturer
+      place: Master in Economics (2nd year)
+      links:
+        - {name: course website, url: "https://scpo-compecon.github.io/CoursePack/"}
+        - {name: notebooks, url: "https://github.com/CMS27/CoursePack"}
+
+    - title: Introduction to Programming
+      years: 2019 – 2021
+      role: lecturer
+      place: Master in Economics (1st year)
+      links:
+        - {name: slides, url: "https://github.com/CMS27/IP2019/tree/master/Lectures"}
+        - {name: data r, url: "https://github.com/CMS27/IP2019/tree/master/R/r-novice-inflammation-data/data"}
+        - {name: data shell, url: "http://swcarpentry.github.io/shell-novice/data/data-shell.zip"}
+        - {name: syllabus, url: "https://www.sciencespo.fr/ecole-doctorale/sites/sciencespo.fr.ecole-doctorale/files/Programming_Course_C-Mazet.pdf"}
+        # Hidden for now:
+        # - {name: shell solutions, url: "https://github.com/CMS27/IP2019/blob/master/data-shell/hidden_sol/solutions_ex_UNIX_shell.sh"}
+
+    - title: Evaluation of Public Policies
+      years: 2017 – 2018
+      place: Master in Public Policy
+      professor: {name: Quoc-Anh Do, url: "https://sites.google.com/site/qaquocanhdo/"}
+
+- section: ecole centrale paris
+  courses:
+    - title: Growth Theory
+      years: 2019 – 2020
+      place: 2nd year
+      professor: {name: Mehdi Senouci, url: "https://ideas.repec.org/f/pse343.html"}
+
+    - title: Microeconomics
+      years: 2017 – 2018
+      place: 2nd year
+      professor: {name: Pascal da Costa, url: "https://scholar.google.fr/citations?user=TVsjYcRrvDEC&hl=fr"}

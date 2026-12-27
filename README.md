@@ -2,7 +2,12 @@
 
 This is my research website - Clément Mazet-Sonilhac (Bocconi University, Collège de France, IGIER)
 
-## http://cms27.github.io
+## https://cms27.github.io
 
-(Credit : https://nicolas-van.github.io/bootstrap-4-github-pages/).
+Where to edit things:
 
+- home page: `index.md`
+- papers: `_data/research.yml` (co-author links in `_data/coauthors.yml`)
+- courses: `_data/teaching.yml`
+- menu and CV link: `_data/navigation.yml`
+- colors and styles: `assets/css/site.css`
