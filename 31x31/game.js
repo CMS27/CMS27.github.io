@@ -1,6 +1,7 @@
 import { AVATARS, avatarURL, mascotURL, pushupURL } from "./sprites.js";
 import { DAYS, GOAL, today, summary } from "./rules.js";
 import { connect } from "./store.js";
+import { soundOn, setSound, click, push, win } from "./sound.js";
 
 const $ = id => document.getElementById(id);
 const pick = list => list[Math.floor(Math.random() * list.length)];
@@ -19,14 +20,23 @@ const LINES = {
 
 let store, players = {}, day = today(), avatar = null, start = 6, reps = 0, shownTarget = null, busy = false, lastMood = "";
 let summaries = {};
+let look = ["hips", "happy"], breath = 0;
 
 function coach(mood) {
   const looks = { hello: ["flex", "happy"], before: ["hips", "happy"], todo: ["hips", "happy"], missed: ["hips", "sad"], done: ["flex", "happy"], goal: ["cheer", "proud"], after: ["cheer", "proud"] };
   $("mascot").className = "";
-  $("mascot").src = mascotURL(...looks[mood]);
+  look = looks[mood];
+  $("mascot").src = mascotURL(...look, breath);
   if (mood !== lastMood) $("speech").textContent = pick(LINES[mood]);
   lastMood = mood;
 }
+
+// Idle animation: he breathes.
+if (!calm) setInterval(() => {
+  if (busy) return;
+  breath = 1 - breath;
+  $("mascot").src = mascotURL(...look, breath);
+}, 550);
 
 function render() {
   summaries = Object.fromEntries(Object.entries(players).map(([id, p]) => [id, summary(p, day)]));
@@ -62,6 +72,10 @@ function renderToday(me, sum) {
     $("reps-less").disabled = reps <= now.target;
     coach(sum.days[day - 2]?.state === "missed" ? "missed" : "todo");
   }
+  $("level").textContent = "lvl " + Math.min(GOAL, sum.record);
+  $("bar").setAttribute("aria-valuenow", Math.min(GOAL, sum.record));
+  $("bar").firstElementChild.style.width = Math.min(100, sum.record / GOAL * 100) + "%";
+  $("bar").lastElementChild.textContent = `${Math.min(GOAL, sum.record)} / ${GOAL}`;
   const stats = [["streak", sum.streak], ["best set", sum.record], ["days done", sum.done]];
   $("stats").replaceChildren(...stats.map(([k, v]) => { const box = el("div"); box.append(el("dt", "", k), el("dd", "", v)); return box; }));
 }
@@ -110,14 +124,16 @@ function notice(text) { $("notice").textContent = text; $("notice").hidden = !te
 
 // The coach does the push-ups with you, then flexes.
 async function celebrate(count) {
-  if (calm) return;
+  if (calm) return win(count >= GOAL);
   const img = $("mascot");
   img.className = "pushup";
+  document.querySelector(".coach").scrollIntoView({ block: "nearest", behavior: "smooth" });
   for (let i = 1; i <= Math.min(count, GOAL); i++) {
     const pace = Math.max(60, 170 - i * 8);
-    img.src = pushupURL(true); await wait(pace);
+    img.src = pushupURL(true); push(i); await wait(pace);
     img.src = pushupURL(false); $("speech").textContent = i + "!"; await wait(pace);
   }
+  win(count >= GOAL);
 }
 
 function buildGallery() {
@@ -130,6 +146,11 @@ function buildGallery() {
     return label;
   }));
 }
+
+const showSound = () => { $("sound").textContent = "sound: " + (soundOn() ? "on" : "off"); $("sound").setAttribute("aria-pressed", soundOn()); };
+$("sound").onclick = () => { setSound(!soundOn()); showSound(); click(); };
+showSound();
+for (const id of ["start-less", "start-more", "reps-less", "reps-more"]) $(id).addEventListener("click", click);
 
 $("start-less").onclick = () => { start = Math.max(1, start - 1); $("start").textContent = start; };
 $("start-more").onclick = () => { start = Math.min(200, start + 1); $("start").textContent = start; };

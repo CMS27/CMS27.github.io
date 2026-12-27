@@ -1,144 +1,68 @@
-// All the character art, drawn in code. Nothing here is a photo.
-// Coordinates are in "units"; each unit is K real pixels, which gives round shapes room for shading.
-const K = 4, INK = "#3b2a4a";
+// All the characters, built in code with render.js. Nothing here is a photo.
+import { Scene } from "./render.js";
 
-const tint = (hex, f) => "#" + [1, 3, 5].map(i => {
-  const v = parseInt(hex.slice(i, i + 2), 16);
-  return Math.round(f > 0 ? v + (255 - v) * f : v * (1 + f)).toString(16).padStart(2, "0");
-}).join("");
-const full = c => c.length === 4 ? "#" + [...c.slice(1)].map(x => x + x).join("") : c;
+const M = (c, shine = 0, grain = 0) => ({ c, shine, grain });
+const INK = "#2a1838", WHITE = "#ffffff", LIP = "#a34a4a";
+const SKIN = M("#eba878", .22), STUBBLE = M("#d0956f", .1), MANE = M("#8a5530", .25, .2);
+const RED = M("#e2504a", .3), GOLD = M("#f5bd3c", .5), STEEL = M("#9fb0c6", .6), CLOTH = M("#f1eef8");
 
-class Grid {
-  constructor(w, h) { this.w = w; this.h = h; this.W = w * K; this.H = h * K; this.px = new Array(this.W * this.H).fill(null); }
-  dot(x, y, c) { if (x >= 0 && y >= 0 && x < this.W && y < this.H) this.px[y * this.W + x] = c; }
-  // Fill every real pixel inside a box (in units) where color(x, y) returns something.
-  fill(x0, y0, x1, y1, color) {
-    for (let j = Math.floor(y0 * K); j < y1 * K; j++) for (let i = Math.floor(x0 * K); i < x1 * K; i++) {
-      const c = color((i + .5) / K, (j + .5) / K);
-      if (c) this.dot(i, j, c);
-    }
-    return this;
-  }
-  rect(x, y, w, h, c) {
-    c = full(c);
-    const r = Math.min(w, h) >= 2 ? .8 : 0, dark = tint(c, -.13);
-    return this.fill(x, y, x + w, y + h, (a, b) => {
-      const dx = Math.max(x + r - a, a - (x + w - r), 0), dy = Math.max(y + r - b, b - (y + h - r), 0);
-      if (dx * dx + dy * dy > r * r && r) return null;
-      return w >= 5 && c !== INK && a > x + w * .8 ? dark : c;
-    });
-  }
-  // Ovals are shaded like balls lit from the top left, in four flat bands.
-  oval(cx, cy, rx, ry, c, test) {
-    c = full(c);
-    const flat = Math.min(rx, ry) < 2.2 || c === INK, ramp = [tint(c, .28), c, tint(c, -.12), tint(c, -.24)];
-    return this.fill(cx - rx, cy - ry, cx + rx, cy + ry, (x, y) => {
-      const dx = (x - cx) / rx, dy = (y - cy) / ry;
-      if (dx * dx + dy * dy > 1 || (test && !test(x, y))) return null;
-      if (flat) return c;
-      const light = -(dx * .55 + dy * .83);
-      return ramp[light > .52 ? 0 : light > -.3 ? 1 : light > -.68 ? 2 : 3];
-    });
-  }
-  line(x0, y0, x1, y1, t, c) {
-    c = full(c);
-    const r = t / 2, ax = x0 + r, ay = y0 + r, bx = x1 + r - ax, by = y1 + r - ay, len = bx * bx + by * by || 1, dark = tint(c, -.15);
-    return this.fill(Math.min(x0, x1), Math.min(y0, y1), Math.max(x0, x1) + t, Math.max(y0, y1) + t, (x, y) => {
-      const s = Math.max(0, Math.min(1, ((x - ax) * bx + (y - ay) * by) / len)), dx = x - ax - s * bx, dy = y - ay - s * by;
-      return dx * dx + dy * dy > r * r ? null : t >= 4 && dx + dy > r * .5 ? dark : c;
-    });
-  }
-  poly(points, c, right = 1e9) {
-    c = full(c);
-    const xs = points.map(p => p[0]), ys = points.map(p => p[1]), dark = tint(c, -.14);
-    return this.fill(Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys), (x, y) => {
-      let inside = false;
-      for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
-        const [xi, yi] = points[i], [xj, yj] = points[j];
-        if (yi > y !== yj > y && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside;
-      }
-      return inside ? (x > right ? dark : c) : null;
-    });
-  }
-  both(fn) { fn(x => x, 1); fn(x => this.w - x, -1); return this; }     // draw something and its mirror image
-  outline() {
-    const old = this.px.slice(), W = this.W, H = this.H;
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-      if (old[y * W + x]) continue;
-      search: for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++)
-        if (i * i + j * j <= 5 && x + i >= 0 && y + j >= 0 && x + i < W && y + j < H && old[(y + j) * W + x + i]) { this.dot(x, y, INK); break search; }
-    }
-    return this;
-  }
-  url() {
-    const c = document.createElement("canvas"); c.width = this.W; c.height = this.H;
-    const ctx = c.getContext("2d");
-    this.px.forEach((p, i) => { if (p) { ctx.fillStyle = p; ctx.fillRect(i % this.W, Math.floor(i / this.W), 1, 1); } });
-    return c.toDataURL();
-  }
-}
-
-const SKIN = "#f5c39a", SKIN_D = "#d99a6c", WHITE = "#fff";
-
-function person(o) {
-  const g = new Grid(32, 32), skin = o.skin || SKIN, dark = o.skinD || SKIN_D, rx = o.chubby ? 9.5 : 7.5;
-  g.oval(16, 34, o.chubby ? 15 : 12, 9, o.shirt || "#e8443a");
-  if (o.long) g.rect(7, 8, 18, 19, o.hair);
-  g.rect(13, 21, 6, 5, dark);
-  g.oval(16, 14.5, rx, 9, skin);
-  if (o.chubby) g.oval(16, 18, 10, 6.5, skin).rect(13, 25, 6, 1, dark);
-  if (!o.long) g.both((m, d) => g.rect(d > 0 ? 16 - Math.round(rx) - 1 : 15 + Math.round(rx), 14, 2, 4, skin));
-  if (o.beard) g.oval(16, 14.5, rx, 9, o.beard, (x, y) => y > 17);
-  if (o.short) g.oval(16, 9, rx + .5, 6, o.hair, (x, y) => y < 9 || ((x < 10 || x > 21) && y < 13)).rect(11, 3, 9, 2, o.hair);
+// ---- portraits, 64 x 64 ----
+function portrait(o) {
+  const s = new Scene(64, 64), skin = o.skin || SKIN, w = o.chubby ? 17 : 13.5;
+  s.ball(0, 68, -8, o.chubby ? 31 : 26, 18, 14, o.shirt).limb([0, 44, -4, 7.5], [0, 53, -3, 8], skin);
+  if (o.collar) s.pair(d => s.ball(d * 6, 53, 7, 6, 3, 3, o.collar, { rot: d * .5 }));
+  const lower = (x, y) => o.beard && (y > 37 || (y > 30 && Math.abs(x) > w - 3)) ? o.beard : skin;
+  s.ball(0, 29, 0, w, 18, 14, lower).ball(0, 37, 2, o.chubby ? 16 : 10.5, o.chubby ? 11.5 : 10, 11, lower);
+  if (!o.long) s.pair(d => s.ball(d * (w + .5), 31, -2, 3, 4.5, 3, skin));
+  if (o.nose === "big") { const n = M("#f0a588", .5); s.limb([0, 26, 13, 2.4], [0, 34, 18, 5.4], n).pair(d => s.ball(d * 5, 36, 15, 3.6, 3, 4, n).paint(d > 0 ? 2 : -4, 38, 2, 1, "#8a4038")); }
+  else s.ball(0, 33, 13, 2.3, 3.5, 3, skin);
+  if (o.short) s.ball(0, 19, 1, w + 1.5, 11, 14.5, o.hair, { clip: (x, y) => y < 18 - Math.abs(x) * .12 || (Math.abs(x) > w - 2.5 && y < 27) }).ball(-3, 11, 6, 10, 5, 8, o.hair, { rot: -.15 });
   if (o.long) {
-    g.oval(16, 9.5, 9, 7, o.hair, (x, y) => y < 8 || x < 11 && y < 14 || x > 20 && y < 14);
-    g.rect(7, 9, 3, 18, o.hair).rect(22, 9, 3, 18, o.hair);
+    s.ball(0, 28, -8, 19, 22, 9, o.hair).ball(0, 17, 1, 16, 12, 14.5, o.hair, { clip: (x, y) => y < 13 + Math.abs(x) * .75 });
+    s.pair(d => s.limb([d * 14, 18, 4, 4.5], [d * 15.5, 54, 3, 4.5], o.hair));
   }
-  g.oval(13, 14.5, 1.3, 1.8, INK).oval(19, 14.5, 1.3, 1.8, INK).oval(12.6, 13.8, .45, .5, WHITE).oval(18.6, 13.8, .45, .5, WHITE);
-  if (o.brows) g.rect(11, 11, 4, 1, o.brows).rect(17, 11, 4, 1, o.brows);
-  if (o.glasses) for (const x of [9, 17]) {
-    g.oval(x + 3, 14.3, 3.6, 3.4, INK).oval(x + 3, 14.3, 2.9, 2.7, "#e4f7ff").oval(x + 3, 14.5, 1.1, 1.4, INK).oval(x + 2.5, 13.9, .4, .45, WHITE);
-  }
-  if (o.glasses) g.rect(15, 13.5, 2, .8, INK);
-  if (o.nose === "big") g.oval(16, 14, 2, 4, "#eda981").oval(13.3, 17.6, 1.9, 1.7, "#e59a70").oval(18.7, 17.6, 1.9, 1.7, "#e59a70").oval(16, 16.8, 3.4, 3, "#f0ac84").oval(14.2, 18.9, .8, .5, "#8f5030").oval(17.8, 18.9, .8, .5, "#8f5030");
-  else g.oval(16, 17.3, 1.4, 1, dark);
-  if (o.mouth === "grin") g.rect(11, 18, 10, 4, INK).rect(12, 19, 8, 2, WHITE).rect(11, 18, 1, 1, skin).rect(20, 18, 1, 1, skin);
-  else g.oval(16, o.nose === "big" ? 20.6 : 19.8, 3, 1.8, "#8d3b32", (x, y) => y > (o.nose === "big" ? 20.8 : 20));
-  if (o.extra) o.extra(g);
-  return g.outline();
+  if (!o.noEyes) s.pair(d => eye(s, d > 0 ? 4 : -8, 28, o.iris || "#4a3220"));
+  if (o.brows) s.pair(d => s.paint(d > 0 ? 4 : -9, 24, 5, 1, o.brows).paint(d > 0 ? 5 : -8, 23, 3, 1, o.brows));
+  if (o.glasses) s.pair(d => glass(s, d > 0 ? 2 : -10)).paint(-2, 29, 4, 1, INK);
+  if (o.grin) s.paint(-6, 39, 12, 1, INK).paint(-6, 40, 12, 3, WHITE).paint(-5, 43, 10, 1, INK).paint(-7, 38, 1, 2, INK).paint(6, 38, 1, 2, INK);
+  else if (!o.noMouth) { const y = o.nose === "big" ? 41 : 39; s.paint(-5, y, 1, 1, LIP).paint(4, y, 1, 1, LIP).paint(-4, y + 1, 8, 1, INK).paint(-3, y + 2, 6, 1, WHITE).paint(-2, y + 3, 4, 1, LIP); }
+  if (o.extra) o.extra(s);
+  return s;
 }
+function eye(s, x, y, iris) { return s.paint(x, y - 1, 5, 1, INK).paint(x, y, 4, 3, WHITE).paint(x + 1, y, 2, 3, iris).paint(x + 1, y + 1, 1, 1, INK).paint(x + 2, y, 1, 1, "#d8f0ff"); }
+function glass(s, x) { return s.paint(x, 25, 8, 1, INK).paint(x, 33, 8, 1, INK).paint(x - 1, 26, 1, 7, INK).paint(x + 8, 26, 1, 7, INK).paint(x, 26, 2, 1, "#e9fbff"); }
 
 function cyclist() {
-  const g = new Grid(32, 32), hair = "#17131c";
-  for (const x of [7, 25]) { g.oval(x, 25, 6, 6, "#30303c"); g.oval(x, 25, 4.3, 4.3, "#e9eef2"); g.rect(x - 1, 24, 2, 2, "#30303c"); }
-  g.line(7, 25, 13, 19, 2, "#e8443a").line(13, 19, 22, 19, 2, "#e8443a").line(15, 25, 22, 19, 2, "#e8443a").line(7, 25, 15, 25, 2, "#e8443a").line(22, 17, 25, 25, 2, "#e8443a");
-  g.line(11, 18, 14, 14, 5, "#ffcf33").line(16, 16, 22, 17, 2, SKIN).line(13, 19, 17, 22, 3, "#2b4fa8").line(17, 22, 15, 27, 2, SKIN);
-  g.oval(17, 8, 7, 7, SKIN).oval(17, 6, 7.5, 5.5, hair, (x, y) => y < 5 || x < 12 && y < 9);
-  g.rect(15, 6, 2, 2, INK).rect(20, 6, 2, 2, INK).rect(14, 9, 9, 4, INK).rect(15, 10, 7, 2, WHITE);
-  return g.outline();
+  const s = new Scene(64, 64), hair = M("#30263c", .5), jersey = M("#f5c63c", .2), shorts = M("#3f62b8"), tyre = M("#40384c", .3);
+  for (const x of [-19, 17]) {
+    for (let a = 0; a < 6.28; a += .12) s.ball(x + Math.cos(a) * 10, 51 + Math.sin(a) * 10, 0, 1.9, 1.9, 1.9, tyre);
+    for (let a = 0; a < 3.14; a += .785) s.limb([x - Math.cos(a) * 9, 51 - Math.sin(a) * 9, -3, .5], [x + Math.cos(a) * 9, 51 + Math.sin(a) * 9, -3, .5], STEEL);
+  }
+  s.limb([-19, 51, 3, 1.4], [-9, 38, 3, 1.4], RED).limb([-9, 38, 3, 1.4], [11, 38, 3, 1.4], RED).limb([-3, 52, 3, 1.4], [11, 38, 3, 1.4], RED).limb([-9, 38, 3, 1.4], [-3, 52, 3, 1.4], RED).limb([-19, 51, 3, 1.4], [-3, 52, 3, 1.4], RED).limb([10, 33, 3, 1.4], [17, 51, 3, 1.4], RED);
+  s.ball(-10, 36, 4, 5, 2, 3, tyre).limb([-9, 33, 5, 5], [-4, 24, 5, 6.5], jersey).limb([-1, 25, 11, 3], [12, 32, 10, 2.3], SKIN);
+  s.limb([-8, 35, 9, 4], [2, 40, 10, 3.5], shorts).limb([2, 41, 10, 2.8], [-2, 52, 9, 2.3], SKIN).ball(0, 54, 10, 4.5, 2.2, 3, RED);
+  s.ball(1, 13, 8, 10.5, 11.5, 10, SKIN).ball(0, 7, 8, 11.5, 7.5, 11, hair, { clip: (x, y) => y < 7 || (x < -6 && y < 14) }).ball(10, 14, 12, 2.2, 1.8, 3, SKIN);
+  s.paint(1, 11, 2, 3, INK).paint(7, 11, 2, 3, INK).paint(0, 9, 4, 1, INK).paint(6, 9, 4, 1, INK);
+  return s.paint(-1, 17, 11, 1, INK).paint(0, 18, 9, 3, WHITE).paint(1, 21, 7, 1, INK);
 }
-
-const HAIR = "#8a5733", STUBBLE = "#c98f68";
-const creature = fn => { const g = new Grid(32, 32); fn(g); return g.outline(); };
+const build = fn => { const s = new Scene(64, 64); fn(s); return s; };
 
 export const AVATARS = {
-  clem: { bg: "#7ed3a5", art: () => person({ long: true, hair: HAIR, beard: STUBBLE, brows: "#54301a", shirt: "#26304f",
-    extra: g => g.rect(13, 25, 6, 2, WHITE).rect(15, 26, 2, 6, "#1f7a4d") }) },
-  specs: { bg: "#ffd35c", art: () => person({ chubby: true, glasses: true, shirt: "#5b6ee1", extra: g => g.rect(12, 6, 3, 1, "#ffe6cf") }) },
-  cap: { bg: "#ff9d5c", art: () => person({ long: true, hair: "#4a2c1c", shirt: "#ffffff",
-    extra: g => { g.oval(16, 8, 9.5, 7, "#1d428a", (x, y) => y < 9); g.rect(6, 9, 20, 2, "#ffc72c").rect(14, 3, 4, 4, "#ffc72c").rect(15, 4, 2, 2, "#1d428a"); } }) },
-  bike: { bg: "#8fd8ff", art: cyclist },
-  nose: { bg: "#c7a6ff", art: () => person({ short: true, hair: "#6b4226", nose: "big", brows: "#4a2c18", shirt: "#3f9b57" }) },
-  robot: { bg: "#ff8fa3", art: () => creature(g => g.rect(15, 2, 2, 4, "#8a97a8").rect(14, 1, 4, 2, "#e8443a").rect(7, 6, 18, 16, "#b9c6d6").rect(10, 10, 4, 4, "#39e0ff").rect(18, 10, 4, 4, "#39e0ff").rect(10, 17, 12, 3, INK).rect(12, 17, 1, 3, WHITE).rect(15, 17, 1, 3, WHITE).rect(18, 17, 1, 3, WHITE).rect(5, 11, 2, 6, "#8a97a8").rect(25, 11, 2, 6, "#8a97a8").rect(13, 22, 6, 3, "#8a97a8").rect(6, 25, 20, 7, "#8a97a8")) },
-  cat: { bg: "#a5e3a0", art: () => creature(g => { g.oval(16, 33, 11, 9, "#f08a2c").both((m, d) => g.line(m(d > 0 ? 7 : 9), 4, m(d > 0 ? 9 : 11), 9, 4, "#f08a2c")); g.oval(16, 15, 10.5, 9, "#f08a2c").rect(15, 6, 2, 5, "#b85a10").rect(10, 12, 3, 4, "#caff5c").rect(19, 12, 3, 4, "#caff5c").rect(11, 12, 1, 4, INK).rect(20, 12, 1, 4, INK).oval(16, 20, 5, 3, "#ffe2c2").rect(15, 17, 2, 2, "#e8443a").rect(13, 21, 6, 1, INK); }) },
-  alien: { bg: "#594a9c", art: () => creature(g => g.oval(16, 34, 9, 9, "#c0c6d4").rect(14, 21, 4, 5, "#57b83f").oval(16, 13, 10, 11, "#7bdc5a").oval(11.500, 14, 3, 4, INK).oval(20.500, 14, 3, 4, INK).rect(10, 12, 1, 2, WHITE).rect(19, 12, 1, 2, WHITE).rect(14, 20, 4, 1, "#2f6b20")) },
-  ninja: { bg: "#ff6b6b", art: () => creature(g => g.oval(16, 34, 12, 9, "#2a2a3d").oval(16, 14, 9, 10, "#2a2a3d").rect(8, 11, 16, 6, SKIN).rect(11, 13, 3, 2, INK).rect(18, 13, 3, 2, INK).rect(7, 8, 18, 2, "#e8443a").rect(25, 8, 4, 2, "#e8443a").rect(27, 10, 3, 4, "#e8443a")) },
-  wizard: { bg: "#6bc5b8", art: () => person({ beard: "#e9e9f2", brows: "#e9e9f2", shirt: "#5a3fb0", extra: g => { g.oval(16, 24, 6, 7, "#e9e9f2", (x, y) => y > 20); g.poly([[16, 0], [25, 10], [7, 10]], "#7a5fd0", 18); g.rect(4, 9, 24, 2, "#3f2a85").rect(15, 4, 2, 2, "#ffcf33").rect(18, 7, 1, 1, "#ffcf33"); } }) },
-  pirate: { bg: "#5ca8e0", art: () => person({ beard: "#3a2418", shirt: "#8c2f39", extra: g => g.oval(16, 9, 11, 7, "#241d2e", (x, y) => y < 9).rect(4, 8, 24, 2, "#241d2e").rect(14, 4, 4, 3, WHITE).rect(17, 12, 5, 5, INK).rect(9, 11, 14, 1, INK) }) },
-  viking: { bg: "#c2e05c", art: () => person({ beard: "#e07b2e", brows: "#b85a10", shirt: "#7a5a3a", extra: g => g.oval(16, 25, 6, 5, "#e07b2e", (x, y) => y > 20).oval(16, 9, 9, 7, "#9aa7b8", (x, y) => y < 9).rect(7, 8, 18, 2, "#ffcf33").rect(4, 2, 3, 6, "#fff3d6").rect(25, 2, 3, 6, "#fff3d6").rect(5, 7, 3, 2, "#fff3d6").rect(24, 7, 3, 2, "#fff3d6") }) },
-  granny: { bg: "#ffb3da", art: () => person({ short: true, hair: "#dcdfe8", glasses: true, shirt: "#a05bc0", extra: g => g.oval(16, 3.500, 4, 3.500, "#dcdfe8").rect(12, 26, 8, 1, WHITE) }) },
-  dino: { bg: "#ffe08a", art: () => creature(g => g.oval(13, 32, 10, 10, "#3fa45b").rect(8, 8, 9, 20, "#3fa45b").oval(17, 11, 10, 7, "#3fa45b").rect(17, 14, 11, 3, INK).rect(18, 14, 2, 1, WHITE).rect(22, 14, 2, 1, WHITE).rect(26, 14, 1, 1, WHITE).rect(17, 17, 9, 2, "#3fa45b").rect(16, 7, 3, 3, WHITE).rect(17, 8, 2, 2, INK).rect(5, 7, 3, 3, "#ffcf33").rect(4, 13, 4, 3, "#ffcf33").rect(4, 19, 4, 3, "#ffcf33").rect(11, 25, 5, 7, "#a8e3a0")) },
-  banana: { bg: "#9fb4ff", art: () => creature(g => g.oval(16, 17, 7, 14, "#ffd93b").rect(14, 1, 4, 4, "#6b4a1e").oval(20, 18, 2, 11, "#f0b91f").rect(11, 12, 3, 3, INK).rect(17, 12, 3, 3, INK).rect(11, 12, 1, 1, WHITE).rect(17, 12, 1, 1, WHITE).rect(12, 18, 7, 3, INK).rect(13, 18, 5, 1, WHITE).rect(5, 17, 4, 2, "#ffd93b").rect(23, 17, 4, 2, "#ffd93b")) },
+  clem: { bg: "#a9e2c3", art: () => portrait({ long: true, hair: MANE, beard: STUBBLE, brows: "#54301a", iris: "#4f8a66", shirt: M("#34406a"), collar: CLOTH, extra: s => s.ball(0, 60, 8, 3.5, 9, 3, M("#2f9160", .3)) }) },
+  specs: { bg: "#ffe3a0", art: () => portrait({ chubby: true, glasses: true, brows: "#8a5a3a", skin: M("#f0b08a", .55), shirt: M("#6f83e6") }) },
+  cap: { bg: "#ffc9a3", art: () => portrait({ long: true, hair: M("#4a2f22", .45, .12), shirt: CLOTH, extra: s => s.ball(0, 16, 3, 17.5, 14, 16, M("#2a56b0", .3), { clip: (x, y) => y < 18 }).ball(0, 19, 12, 17, 3, 12, GOLD, { p: 3 }).ball(0, 11, 17, 4, 4, 3, GOLD) }) },
+  bike: { bg: "#bfe6ff", art: cyclist },
+  nose: { bg: "#d9c8ff", art: () => portrait({ short: true, hair: M("#7a4c2c", .2, .16), nose: "big", brows: "#4a2c18", shirt: M("#57ad72") }) },
+  robot: { bg: "#ffc2cd", art: () => build(s => s.ball(0, 62, -6, 24, 13, 12, STEEL, { p: 4 }).ball(0, 46, 0, 6, 6, 6, M("#6f7f96", .4)).ball(0, 28, 0, 19, 16, 14, STEEL, { p: 5 }).pair(d => s.ball(d * 20, 28, 0, 3.5, 6, 5, RED, { p: 3 }).ball(d * 8, 25, 12, 5, 5, 5, M("#52dcf5", 1))).limb([0, 12, 0, 1.2], [0, 5, 0, 1.2], STEEL).ball(0, 4, 0, 3, 3, 3, RED).paint(-9, 35, 18, 5, INK).paint(-8, 36, 3, 3, GOLD.c).paint(-4, 36, 3, 3, GOLD.c).paint(1, 36, 3, 3, GOLD.c).paint(5, 36, 3, 3, GOLD.c)) },
+  cat: { bg: "#c9efc0", art: () => build(s => { const f = M("#ef9440", .1), c = M("#ffe6c8"); s.ball(0, 66, -8, 22, 18, 14, f).ball(0, 62, 0, 9, 14, 9, c).pair(d => s.limb([d * 13, 18, -2, 6], [d * 16, 8, -2, 1.5], f).limb([d * 13, 18, 2, 3], [d * 15, 11, 1, 1], M("#f7b3a8"))).ball(0, 30, 0, 20, 17, 15, (x, y) => y < 24 && Math.abs(Math.abs(x) - 5) < 1.5 || y < 22 && Math.abs(x) < 1.3 || Math.abs(x) > 14 && Math.abs(y - 33) % 5 < 1.5 ? M("#b95f22") : f).pair(d => s.ball(d * 4, 38, 12, 5.5, 4.5, 5, c)).ball(0, 34.5, 17, 2.2, 1.6, 2, M("#e2687a", .5)); s.pair(d => s.paint(d > 0 ? 5 : -10, 25, 5, 6, "#c9f25c").paint(d > 0 ? 7 : -8, 25, 1, 6, INK).paint(d > 0 ? 5 : -10, 24, 5, 1, INK)).paint(-3, 42, 6, 1, INK); for (const y of [36, 39]) s.paint(10, y, 9, 1, WHITE).paint(-19, y, 9, 1, WHITE); }) },
+  alien: { bg: "#cdbff5", art: () => build(s => { const g = M("#86d86a", .5); s.ball(0, 66, -8, 19, 14, 12, M("#b9bfd2", .5)).limb([0, 44, -2, 4], [0, 54, -2, 4.5], g).ball(0, 23, 0, 19, 18, 15, g).ball(0, 35, 1, 11, 13, 11, g).pair(d => s.ball(d * 8, 28, 11, 5, 7, 5, M("#33204a", 1.6), { rot: d * .45 })).paint(-3, 42, 6, 1, "#3a7a3a"); }) },
+  ninja: { bg: "#ffbdb5", art: () => build(s => { const k = M("#454163", .2); s.ball(0, 68, -8, 26, 18, 14, k).ball(0, 30, 0, 15.5, 19, 14, (x, y) => y > 24 && y < 33 ? SKIN : k).ball(0, 20, 2, 16.5, 3.4, 14.5, RED, { p: 3 }).limb([14, 21, 2, 3], [25, 25, 0, 2], RED).limb([15, 22, 1, 2.500], [22, 34, 0, 1.800], RED); s.pair(d => eye(s, d > 0 ? 4 : -8, 28, "#4a3220").paint(d > 0 ? 4 : -9, 25, 5, 1, INK)); }) },
+  wizard: { bg: "#b5e6dc", art: () => { const b = M("#eceaf6", .1, .14), h = M("#7a5fd0", .2); return portrait({ beard: b, brows: "#ffffff", iris: "#4a78c8", shirt: h, noMouth: true, extra: s => s.limb([0, 42, 9, 8], [0, 57, 9, 3], b).pair(d => s.limb([d * 1, 38, 15, 2.3], [d * 9, 41, 11, 1.4], b)).limb([0, 17, 3, 14], [4, 2, 0, 2], h).ball(0, 20, 3, 23, 3.4, 16, h).ball(-3, 11, 14, 2.4, 2.4, 3, GOLD).ball(5, 7, 9, 1.4, 1.4, 2, GOLD) }); } },
+  pirate: { bg: "#b9dcf5", art: () => { const h = M("#3d3452", .3); return portrait({ beard: M("#5a3826", 0, .12), brows: "#3a2418", shirt: M("#b5434c"), extra: s => s.ball(0, 15, 4, 23, 10, 14, h, { clip: (x, y) => y < 18 }).ball(0, 18, 12, 22, 2.500, 9, GOLD).ball(0, 9, 15, 4, 3.600, 4, CLOTH).paint(-2, 8, 1, 2, INK).paint(1, 8, 1, 2, INK).paint(3, 26, 7, 6, INK).paint(4, 32, 5, 1, INK).paint(-12, 23, 16, 1, INK) }); } },
+  viking: { bg: "#deefa8", art: () => { const b = M("#df7a35", .1, .18); return portrait({ beard: b, brows: "#b85a10", iris: "#4a88c8", shirt: M("#96704a", 0, .1), extra: s => s.limb([0, 42, 7, 10], [0, 54, 8, 5], b).ball(0, 16, 2, 16, 13, 16, STEEL, { clip: (x, y) => y < 19 }).ball(0, 19, 8, 16, 2.600, 11, GOLD, { p: 3 }).pair(d => s.limb([d * 15, 16, 2, 4], [d * 23, 11, 2, 3], CLOTH).limb([d * 23, 11, 2, 3], [d * 24, 1, 2, .8], CLOTH)) }); } },
+  granny: { bg: "#ffd3e8", art: () => portrait({ short: true, hair: M("#dcdce9", .2, .14), glasses: true, brows: "#a8a8b8", shirt: M("#b27bd0"), collar: CLOTH, extra: s => s.ball(0, 6, 0, 8, 6, 8, M("#dcdce9", .2, .14)) }) },
+  dino: { bg: "#ffecb5", art: () => build(s => { const g = M("#58b56d", .25), y = M("#f7c945", .2); for (const [a, b] of [[-19, 14], [-21, 24], [-21, 34], [-22, 45]]) s.ball(a, b, -3, 4.500, 4.500, 4, y, { p: 1.300 }); s.ball(-4, 64, -4, 21, 20, 14, g).limb([-10, 22, 0, 11], [-9, 50, 0, 12], g).ball(-1, 58, 7, 9, 13, 6, M("#dff0b8")).ball(-3, 20, 3, 16, 13, 12, g).ball(12, 24, 4, 15, 8, 9, g).ball(9, 33, 2, 14, 4, 7, g).ball(23, 20, 11, 1.500, 1.200, 2, M(INK)); s.paint(1, 14, 6, 6, WHITE).paint(4, 15, 3, 4, INK).paint(0, 12, 8, 1, "#2f7a48").paint(2, 30, 24, 1, INK); for (let i = 4; i < 25; i += 5) s.paint(i, 31, 3, 1, WHITE).paint(i + 1, 32, 1, 1, WHITE); }) },
+  banana: { bg: "#c6d3ff", art: () => build(s => { const y = M("#fbd644", .35), b = M("#7a5528"); s.limb([4, 5, 0, 2.500], [3, 10, 0, 3], b).limb([3, 11, 0, 5], [-2, 24, 0, 11], y).limb([-2, 24, 0, 11], [-1, 42, 0, 11], y).limb([-1, 42, 0, 11], [6, 57, 0, 4], y).ball(7, 60, 0, 3, 2.500, 3, b).pair(d => s.limb([d * 10, 38, 0, 2.200], [d * 20, 32, 2, 1.800], y).ball(d * 21, 30, 3, 3.400, 3.400, 3, CLOTH)); s.pair(d => eye(s, d > 0 ? 2 : -7, 25, "#4a3220")).paint(-6, 34, 10, 1, INK).paint(-5, 35, 8, 3, WHITE).paint(-4, 38, 6, 1, INK); }) },
 };
 
 const cache = {};
@@ -147,77 +71,87 @@ export function avatarURL(id) {
   return cache[id] ||= AVATARS[id].art().url();
 }
 
-// The mascot: enormous arms, very small legs. pose: "flex", "hips" or "cheer". mood: "happy", "sad" or "proud".
-export function mascotURL(pose, mood) {
-  return cache[pose + mood] ||= drawMascot(pose, mood).url();
+// ---- the coach, 150 x 156: enormous arms, very small legs ----
+// pose: "flex", "hips" or "cheer". mood: "happy", "sad" or "proud". breath: 0 or 1, two frames of idle animation.
+export function mascotURL(pose, mood, breath = 0) {
+  return cache[pose + mood + breath] ||= coach(pose, mood, breath).url();
 }
 
-function drawMascot(pose, mood) {
-  const g = new Grid(80, 84), S = "#f6bf94", D = "#c98357", up = pose !== "hips", cheer = pose === "cheer";
-  // legs, shoes, shorts
-  g.both((m, d) => {
-    g.oval(m(35.5), 71, 2.8, 6.5, S).oval(m(35), 79, 4, 2.6, "#ef5b4f").rect(m(35) - 4, 80, 8, 1.4, "#ffffff");
+const TIE = M("#2f9160", .35), STRIPE = M("#c4eed4", .2), SHORTS = M("#4568c4", .15);
+
+function coach(pose, mood, b) {
+  const s = new Scene(150, 156), up = -b, S = SKIN;
+  s.pair(d => {
+    s.limb([d * 10, 118, 0, 7.500], [d * 11, 139, 0, 4], S).ball(d * 12.500, 130, 1, 6.500, 8, 6, S).limb([d * 11, 139, 2, 4.500], [d * 11, 143, 2, 4.500], CLOTH);
+    s.ball(d * 12.500, 147, 8, 9, 5.500, 9, RED).ball(d * 12.500, 151, 9, 9.800, 2.200, 9.500, CLOTH, { p: 3 });
+    s.limb([d * 9, 108, 0, 10], [d * 11, 119, 1, 10.500], SHORTS);
   });
-  g.poly([[30.5, 57], [49.500, 57], [50, 68.500], [41.500, 68.500], [40, 64], [38.500, 68.500], [30, 68.500]], "#4a6fd0", 45).rect(30.5, 56.500, 19, 2.2, "#ffd257");
-  // back and waist
-  g.poly([[21, 30], [59, 30], [59, 37], [55, 45], [49, 57], [31, 57], [25, 45], [21, 37]], S, 52);
-  g.both(m => {
-    const E = (x, y, rx, ry, c = S) => g.oval(m(x), y, rx, ry, c);
-    E(31, 28.500, 9, 4.500);
-    if (up) {
-      E(5.500, cheer ? 20 : 22, 4.400, cheer ? 11 : 9.500);
-      E(12.500, 34, 8, 5); E(12, 29.500, 7, 6.500); E(20.500, 32, 7.300, 7);
-      E(8, cheer ? 9 : 12, 4.600, 4.400);
-      for (const y of [-1.500, .500, 2.500]) g.rect(m(9.500) - 1.500, (cheer ? 9 : 12) + y, 3, .5, D);
+  s.ball(0, 105, 1, 19, 9, 12, SHORTS, { p: 3 }).ball(0, 98, 2, 17.500, 3, 13, GOLD, { p: 3 });
+  // torso
+  s.ball(0, 68 + up, -5, 27, 26, 15, S).ball(0, 90, -3, 16, 15, 12, S);
+  s.pair(d => {
+    s.ball(d * 20, 68 + up, -4, 13, 23, 11, S, { rot: d * .25 }).ball(d * 12.500, 86, 1, 4.500, 11, 8, S, { rot: d * .15 });
+    s.ball(d * 13, 46 + up, -2, 15, 8, 9, S, { rot: d * .3 });
+    s.ball(d * 13.800, 60 + up, 8, 15, 11.500 + b * .5, 9.500, S, { rot: d * -.12 });
+    for (const [y, r] of [[75.500, 4.600], [83, 4.500], [90.500, 4.200]]) s.ball(d * 5, y, 9, 5.200, r, 5.500, S);
+    s.ball(d * 34, 53 + up, 3, 12.500, 12.500, 12, S).ball(d * 27, 50 + up, 6, 7, 9, 8, S, { rot: d * .5 });
+    if (pose === "hips") {
+      s.limb([d * 39, 60 + up, 0, 10], [d * 49, 80, 1, 8], S).ball(d * 43.500, 69 + up, 6, 8, 12, 8, S, { rot: d * -.35 }).ball(d * 52, 68 + up, -2, 7, 12.500, 8, S, { rot: d * -.3 });
+      s.limb([d * 50, 81, 2, 8.500], [d * 42, 101, 6, 5], S).ball(d * 51, 87, 5, 7.500, 9.500, 7, S, { rot: d * .3 });
+      fist(s, d, 39, 107, 9);
     } else {
-      E(20, 57, 4.800, 4.200); E(15, 50, 5, 7.500); E(13.500, 40, 6.300, 8.500); E(19.500, 33, 7.500, 7.200);
-      for (const y of [56, 57.500, 59]) g.rect(m(21.500) - 1.500, y, 3, .5, D);
+      const high = pose === "cheer" ? 9 : 0, out = pose === "cheer" ? 4 : 0;
+      s.limb([d * 38, 56 + up, 0, 10], [d * 59, 60 + up, 0, 8.500], S).ball(d * 48, 63 + up, 0, 12, 7.500, 8, S).ball(d * 48.500, 50.500 + up - b, 6, 10, 8.500 + b, 9, S, { rot: d * .1 });
+      s.limb([d * 60.500, 58 + up, 2, 8.500], [d * (56 + out), 32 - high + up, 4, 5], S).ball(d * 62.500, 46 + up - high / 2, 3, 6.800, 11, 7.500, S, { rot: d * -.12 });
+      fist(s, d, 55 + out, 25 - high + up, 6);
     }
-    E(31.500, 37.800, 8.300, 6, D); E(31.500, 36.800, 8.300, 6.200); E(26.500, 39.500, 1, .8, "#b9694c");
-    for (const y of [45.500, 49.700, 53.900]) { E(36.600, y + .6, 3.300, 2.100, D); E(36.600, y, 3.300, 2.100); g.oval(m(36.600) - 1, y - .7, 1.200, .5, "#ffe3c9"); }
+    s.ball(d * 20, 66 + up, 16.500, 1.700, 1.400, 1.500, M("#b8664e"));
   });
-  g.rect(39.700, 31, .6, 25, D);
-  // hair behind, neck, head
-  g.oval(40, 13.500, 11.500, 12.500, HAIR).rect(28.500, 13, 23, 15.500, HAIR);
-  for (const x of [30, 31.700, 48, 49.700]) g.rect(x, 13, .5, 14.500, x < 40 ? "#a3693f" : "#5a3319");
-  g.rect(35, 21, 10, 9, D);
-  g.oval(40, 15, 7.700, 10, S);
-  g.oval(40, 15, 7.700, 10, STUBBLE, (x, y) => y > 18 + Math.cos((x - 40) * .55) * -.8 || y > 14.500 && Math.abs(x - 40) > 6.300);
-  g.oval(40, 8, 9, 6.500, HAIR, (x, y) => y < 5 + Math.abs(x - 39) * .75);
-  g.line(35, 5, 32, 11, .6, "#a3693f").line(43, 5, 47, 10, .6, "#a3693f");
-  // face
-  const brow = "#54301a", eyes = look => g.both(m => g.oval(m(36.500), 14, 2, 2, "#ffffff").oval(m(36.500) + .1, 14 + look, 1.200, 1.500, "#3f7a5a").oval(m(36.500) + .1, 14 + look, .7, .9, INK).oval(m(36.500) - .3, 13.500 + look, .35, .35, "#ffffff"));
-  if (mood === "sad") {
-    eyes(.4);
-    g.line(34.200, 11.500, 37.800, 10, .9, brow).line(45, 11.500, 41.400, 10, .9, brow);
-    g.line(37.500, 21.700, 40, 20.500, .8, "#8d3b32").line(40, 20.500, 42.200, 21.700, .8, "#8d3b32");
-    g.oval(35, 18.500, 1.300, 1.800, "#6fcfff").poly([[34, 18], [35, 15.500], [36, 18]], "#6fcfff");
-  } else {
-    if (mood === "proud") g.both(m => g.oval(m(36.200), 14, 3.300, 2.400, INK).oval(m(36.200) - 1, 13.200, 1.100, .6, "#a9b6ff")).rect(33, 12, 14, .9, INK);
-    else eyes(0);
-    g.line(34.200, 10.600, 37.800, 10.400, 1, brow).line(44.800, 10.600, 41.200, 10.400, 1, brow);
-    g.oval(40, 19.800, 4, 2.900, INK, (x, y) => y > 19.500).oval(40, 19.800, 3.400, 1.700, "#ffffff", (x, y) => y > 19.900);
-  }
-  g.oval(40, 17, 1.300, 1, D).rect(39.500, 13.500, .5, 3, D);
-  // his only clothing choice: the tie from the website photo
-  g.poly([[35, 27.500], [45, 27.500], [44, 31], [40, 29.500], [36, 31]], "#ffffff");
-  const tie = [[38.800, 31.500], [41.200, 31.500], [43, 44], [40, 48], [37, 44]];
-  g.poly(tie, "#2f9160", 40.800).poly([[38, 29], [42, 29], [41.300, 32], [38.700, 32]], "#278052");
-  for (const y of [34, 37.500, 41]) { const w = 1.200 + (y - 31.500) * .145; g.poly([[40 - w, y + 1], [40 + w, y - .5], [40 + w, y + .5], [40 - w, y + 2]], "#c9f0d8"); }
-  return g.outline();
+  // neck, collar, tie
+  s.limb([0, 38, 2, 9], [0, 48 + up, 3, 10], S);
+  s.pair(d => s.ball(d * 6.500, 48.500 + up, 13, 7.500, 3.200, 4, CLOTH, { rot: d * -.45 }));
+  s.ball(0, 65 + up, 19, 9, 17, 3, (x, y) => (y + x * .6) % 7 < 2 ? STRIPE : TIE, { p: 3, clip: (x, y) => Math.abs(x) < Math.min(1.500 + (y - 50) * .16, (82 - y) * .9) }).ball(0, 50.500 + up, 18, 3.800, 3.200, 4, TIE, { p: 2.500 });
+  // head and hair
+  const skin = (x, y) => y > 32.500 - Math.cos(x * .5) * 1.200 || (y > 25 && Math.abs(x) > 10.500) ? STUBBLE : S;
+  s.ball(0, 24, 10, 13, 16.500, 13, skin).ball(0, 32.500, 11, 9.800, 9.500, 11, skin).ball(0, 28.500, 23, 2.300, 4, 3.500, S).ball(0, 30.500, 24, 2.800, 1.900, 3, S);
+  s.ball(0, 25, -4, 19, 22, 10, MANE).ball(0, 13.500, 9, 15.500, 11.500, 14.500, MANE, { clip: (x, y) => y < 9.500 + Math.abs(x + 1) * .75 });
+  s.pair(d => s.limb([d * 12.500, 14, 11, 5], [d * 15.500, 30, 9, 4.500], MANE).limb([d * 15.500, 30, 9, 4.500], [d * 14.500 + d * b * .5, 50, 12, 4], MANE));
+  const brow = "#4a2814";
+  if (mood === "proud") {
+    s.paint(-12, 21, 24, 1, INK).pair(d => { const x = d > 0 ? 2 : -10; s.paint(x, 22, 8, 4, INK).paint(x + 1, 26, 6, 1, INK).paint(x + 1, 22, 3, 1, "#b7a6ff").paint(x + 1, 23, 1, 1, "#7f6fd0"); });
+  } else s.pair(d => {
+    const x = d > 0 ? 4 : -9;
+    s.paint(x, 21, 5, 1, INK).paint(x, 22, 5, 3, WHITE).paint(x + (d > 0 ? 1 : 2), 22, 2, 3, "#4f8a66").paint(x + (d > 0 ? 1 : 2), 23, 1, 1, INK).paint(x + (d > 0 ? 2 : 3), 22, 1, 1, "#e6fff2");
+    if (mood === "sad") s.paint(d > 0 ? 3 : -5, 17, 2, 1, brow).paint(d > 0 ? 5 : -8, 18, 3, 1, brow).paint(d > 0 ? 8 : -10, 19, 2, 1, brow);
+    else s.paint(d > 0 ? 3 : -9, 19, 6, 1, brow).paint(d > 0 ? 4 : -9, 18, 5, 1, brow);
+  });
+  if (mood === "sad") s.paint(-3, 36, 6, 1, "#7a3238").paint(-4, 37, 1, 1, "#7a3238").paint(3, 37, 1, 1, "#7a3238").paint(-9, 26, 2, 2, "#8fdcff").paint(-10, 28, 3, 3 + b, "#5fc0f5").paint(-9, 28, 1, 1, WHITE);
+  else s.paint(-6, 34, 1, 1, INK).paint(5, 34, 1, 1, INK).paint(-5, 35, 10, 1, INK).paint(-5, 36, 10, 2, WHITE).paint(-4, 38, 8, 1, "#7a3238");
+  return s;
+}
+function fist(s, d, x, y, z) {
+  s.ball(d * x, y, z, 7, 6.500, 6.500, SKIN);
+  for (let i = -1.500; i <= 1.500; i++) s.ball(d * x + i * 3.200, y - 1.500, z + 5, 1.900, 3.600, 2.600, SKIN);
+  s.limb([d * x - d * 4, y + 3, z + 6, 1.900], [d * x + d * 1.500, y + 3.500, z + 7, 1.900], SKIN);
 }
 
 // Side view for the push-up animation.
 export function pushupURL(down) {
   return cache["push" + down] ||= (() => {
-    const g = new Grid(84, 44), S = "#f2b88c", D = "#cf8a5e", o = down ? 9 : 0;
-    g.line(52, 22 + o, 73, 33 + Math.round(o / 4), 5, S).rect(73, 33, 5, 7, "#e8443a");
-    g.line(42, 17 + o, 54, 23 + o, 9, "#2b4fa8");
-    g.oval(33, 19 + o, 14, 8, S).oval(33, 24 + o, 11, 2.500, D);
-    if (down) g.line(25, 28, 17, 27, 6, S).line(17, 28, 21, 36, 5, S); else g.line(23, 19, 22, 28, 7, S).line(22, 28, 22, 36, 5, S);
-    g.oval(25, 20 + o, 6, 6, S).oval(24, 18 + o, 3, 2, "#ffd9b5").rect(18, 38, 10, 3, S);
-    g.oval(14, 13 + o, 8, 8, HAIR).rect(14, 13 + o, 8, 11, HAIR).oval(11, 14 + o, 6, 7, "#ffd9b5").oval(11, 14 + o, 6, 7, STUBBLE, (x, y) => y > 16 + o);
-    g.oval(12, 8 + o, 8, 4, HAIR).rect(7, 12 + o, 2, 3, INK).rect(6, 10 + o, 4, 1, "#54301a").rect(7, 18 + o, 4, 1, down ? INK : WHITE);
-    return g.outline().url();
+    const s = new Scene(150, 84), o = down ? 15 : 0, S = SKIN;
+    s.limb([31, 46 + o * .55, 0, 6.500], [58, 63 + o * .15, 0, 4], S).ball(40, 50 + o * .45, 1, 8, 5.500, 6, S, { rot: .5 }).limb([58, 64 + o * .15, 1, 4], [60, 66 + o * .1, 1, 4], CLOTH).ball(64, 70 + o * .1, 2, 4.500, 8, 5, RED, { rot: .15 });
+    s.limb([12, 40 + o * .8, 0, 10], [32, 47 + o * .6, 0, 9], SHORTS).limb([8, 37 + o * .85, 1, 10.300], [9, 41 + o * .85, 1, 10], GOLD);
+    s.limb([-24, 31 + o, 0, 13], [6, 37 + o * .85, 0, 9.500], S).ball(-24, 38 + o, 3, 13, 9, 10, S, { rot: .1 }).ball(-9, 31 + o, 5, 13, 8, 8, S, { rot: .2 });
+    for (const x of [-10, -4, 2]) s.ball(x, 43 + o * .9 + x * .06, 5, 3.500, 3.200, 5, S);
+    s.ball(-26, 28 + o, 10, 11, 11, 9, S);
+    if (down) s.limb([-24, 45, 11, 8], [-8, 47, 13, 6.500], S).ball(-16, 42, 14, 9, 6, 6, S).limb([-8, 48, 14, 6.500], [-23, 72, 12, 4], S).ball(-14, 57, 14, 6, 9, 6, S, { rot: .5 });
+    else s.limb([-26, 32, 11, 8], [-25, 48, 12, 6.500], S).ball(-29, 41, 13, 6, 9, 6, S).limb([-25, 50, 12, 6.500], [-25, 72, 12, 4], S).ball(-24, 57, 13, 6.500, 9, 6, S);
+    s.ball(-28, 77, 13, 9, 3.500, 5, S);
+    const y = o + 1;
+    s.limb([-36, 24 + y, 4, 8], [-30, 28 + y, 3, 9], S).ball(-47, 21 + y, 6, 11.500, 13.500, 11, (a, c) => c > 27 + y ? STUBBLE : S).ball(-50, 29 + y, 6, 8, 7, 9, STUBBLE).ball(-59, 22 + y, 7, 3.500, 2.500, 3, S);
+    s.ball(-43, 16 + y, 8, 14, 13, 13, MANE, { clip: (a, c) => c < 11 + y || a > -46 + (c - y - 11) * .3 }).limb([-38, 18 + y, 12, 7.500], [-36, 40 + y, 13, 5], MANE);
+    s.paint(-56, 17 + y, 5, 1, "#4a2814").paint(-56, 19 + y, 4, 1, INK).paint(-56, 20 + y, 3, 3, WHITE).paint(-56, 20 + y, 1, 3, "#4f8a66");
+    if (down) s.paint(-58, 29 + y, 7, 1, INK).paint(-57, 30 + y, 6, 2, WHITE); else s.paint(-57, 29 + y, 5, 1, "#7a3238");
+    return s.url();
   })();
 }
