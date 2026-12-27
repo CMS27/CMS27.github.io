@@ -135,3 +135,13 @@ summary:focus-visible { outline: 4px solid #2b4fa8; outline-offset: 4px; }
 .medal { flex: none; width: 1.6rem; height: 1.6rem; display: grid; place-items: center; border: 2px solid var(--ink); border-radius: 50%; background: #e8b48a; font-size: .9rem; font-weight: 700; }
 .place1 .medal { background: #ffd257; } .place2 .medal { background: #dfe3ec; }
 .score { white-space: nowrap; }
+
+/* streak badges: a metal border around the avatar */
+.face, #gallery img { background: var(--bg); }
+.face.bronze { --metal: #8a4a1f, #f0b27a 30%, #b5682f 55%, #ffd2a6 75%, #7c3f18; }
+.face.silver { --metal: #7d8796, #ffffff 30%, #a9b3c2 55%, #f4f7fb 75%, #6f7988; }
+.face.gold { --metal: #b87a00, #fff1a0 30%, #f2b90f 55%, #fff6c4 75%, #a96b00; }
+.face:is(.bronze, .silver, .gold) {
+  border: 5px solid transparent; box-shadow: 0 0 0 2px var(--ink);
+  background: linear-gradient(var(--bg), var(--bg)) padding-box, linear-gradient(135deg, var(--metal)) border-box;
+}

@@ -1,6 +1,6 @@
 import { AVATARS, avatarURL, mascotURL, pushupURL } from "./sprites.js";
-import { DAYS, GOAL, JOKER_MOVES, today, summary } from "./rules.js";
-import { connect } from "./store.js";
+import { DAYS, GOAL, JOKER_MOVES, today, summary, badge } from "./rules.js";
+import { connect, demoDay } from "./store.js";
 import { soundOn, setSound, click, push, win } from "./sound.js";
 
 const $ = id => document.getElementById(id);
@@ -23,11 +23,12 @@ const LINES = {
 const LOOKS = { hello: ["flex", "happy"], before: ["hips", "happy"], todo: ["hips", "happy"], missed: ["hips", "sad"], less: ["hips", "happy"], done: ["flex", "happy"], joker: ["flex", "happy"], goal: ["cheer", "proud"], after: ["cheer", "proud"] };
 
 // Which player this browser is. Anyone can tap an existing profile, so a new phone is no problem.
+const ME = demoDay ? "31x31-me-demo" : "31x31-me";
 let meId = null;
-try { meId = localStorage.getItem("31x31-me"); } catch (e) {}
+try { meId = localStorage.getItem(ME); } catch (e) {}
 function setMe(id) {
   meId = id; shownTarget = null; lastMood = "";
-  try { if (id) localStorage.setItem("31x31-me", id); else localStorage.removeItem("31x31-me"); } catch (e) {}
+  try { if (id) localStorage.setItem(ME, id); else localStorage.removeItem(ME); } catch (e) {}
 }
 
 let store, players = {}, summaries = {}, day = today(), start = 6, reps = 0, shownTarget = null, busy = false, lastMood = "";
@@ -57,7 +58,7 @@ function renderJoin() {
   $("profiles").replaceChildren(...ids.map(id => {
     const button = el("button", "profile");
     button.type = "button";
-    button.append(face(players[id].avatar), el("span", "", players[id].name));
+    button.append(face(players[id].avatar, summaries[id]), el("span", "", players[id].name));
     button.onclick = () => { click(); setMe(id); render(); $("today").scrollIntoView({ block: "nearest" }); };
     return button;
   }));
@@ -88,8 +89,9 @@ function renderToday(me, sum) {
     coach("after");
   } else if (cleared) {
     const next = sum.days[day], joker = now.state === "joker";
+    const won = sum.streak === sum.best && badge(sum.best) !== badge(sum.best - 1) ? badge(sum.best) : "";
     $("day-title").textContent = `day ${day}: cleared!`;
-    $("day-text").textContent = (joker ? `joker played: ${me.move}.` : `${now.reps} push-ups in the bag.`) + (next ? ` tomorrow: ${next.target} push-ups.` : "");
+    $("day-text").textContent = (joker ? `joker played: ${me.move}.` : `${now.reps} push-ups in the bag.`) + (next ? ` tomorrow: ${next.target} push-ups.` : "") + (won ? ` ${sum.best} days in a row: ${won} badge unlocked!` : "");
     $("whatsapp").href = "https://wa.me/?text=" + encodeURIComponent(shareText(me, sum));
     coach(joker ? "joker" : now.reps >= GOAL ? "goal" : now.reps < now.target ? "less" : "done");
   } else {
@@ -120,9 +122,10 @@ function el(tag, cls = "", text = "") {
   return e;
 }
 
-function face(id) {
-  const img = el("img", "face");
-  img.src = avatarURL(id); img.alt = ""; img.style.background = AVATARS[id]?.bg || "#ccc";
+function face(id, sum) {
+  const won = sum ? badge(sum.best) : "", img = el("img", won ? "face " + won : "face");
+  img.src = avatarURL(id); img.alt = ""; img.style.setProperty("--bg", AVATARS[id]?.bg || "#ccc");
+  if (won) img.alt = img.title = won + " badge";
   return img;
 }
 
@@ -134,7 +137,7 @@ function renderBoard() {
     const p = players[id], sum = summaries[id], row = el("div", "player" + (id === meId ? " me" : ""));
     const who = el("div", "who"), text = el("div"), days = el("div", "days");
     text.append(el("b", "", (sum.record >= GOAL ? "★ " : "") + p.name), `streak ${sum.streak}, best ${sum.record}`);
-    who.append(face(p.avatar), text);
+    who.append(face(p.avatar, sum), text);
     for (const d of sum.days) {
       const box = el("span", "box " + d.state, { done: "✓", missed: "✗", joker: "J", off: "" }[d.state] ?? d.day);
       box.title = `jan ${d.day}: ${words[d.state]}` + (d.state === "done" ? `, ${d.reps} push-ups` : d.state === "joker" ? `, ${p.move}` : "");
@@ -162,7 +165,7 @@ function renderLeaders() {
     const all = Object.keys(players).map(id => ({ id, value: score(summaries[id]) })).filter(e => e.value > 0).sort((a, b) => b.value - a.value);
     for (const e of all.slice(0, 3)) {
       const place = all.filter(o => o.value > e.value).length + 1, item = el("li", "place" + place);
-      item.append(el("span", "medal", place), face(players[e.id].avatar), el("b", "", players[e.id].name), el("span", "score", words(e.value)));
+      item.append(el("span", "medal", place), face(players[e.id].avatar, summaries[e.id]), el("b", "", players[e.id].name), el("span", "score", words(e.value)));
       list.append(item);
     }
     card.append(el("h3", "", title), all.length ? list : el("p", "", "up for grabs"));
@@ -259,7 +262,7 @@ const clean = all => Object.fromEntries(Object.entries(all).filter(([, p]) => p 
 async function begin() {
   try { store = await connect(); }
   catch (e) { coach("missed"); $("speech").textContent = "i can't reach the scoreboard. reload the page?"; return; }
-  const asked = store.demo && new URLSearchParams(location.search).get("day");   // demo only: ?day=12 to time travel
+  const asked = demoDay;
   if (asked) day = Number(asked);
   notice("");
   store.watch(all => { players = clean(all); render(); }, () => notice("lost contact with the scoreboard. reload the page."));

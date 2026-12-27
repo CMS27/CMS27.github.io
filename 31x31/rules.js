@@ -1,5 +1,6 @@
 // The rules of the challenge, with no drawing and no storage, so they are easy to check.
 export const DAYS = 31, GOAL = 31, YEAR = 2027;
+export const BADGES = [[20, "gold"], [10, "silver"], [5, "bronze"]];   // days in a row needed, best first
 export const JOKER_MOVES = ["1 min plank", "30 squats", "1 min wall sit", "15 burpees"];
 
 // Day of the challenge on this device: 1 to 31 in January, 0 or less before, 32 or more after.
@@ -31,6 +32,9 @@ export function summary(player, day) {
   }
   return { days, streak, best, record, done, total, gain: record - opening };   // gain: best set compared with the first one
 }
+
+// Badge earned with the longest streak so far. It stays even if the streak breaks later.
+export const badge = streak => BADGES.find(([days]) => streak >= days)?.[1] || "";
 
 function lastDone(days, start) {
   for (let i = days.length - 1; i >= 0; i--) if (days[i].state === "done") return Math.min(GOAL, days[i].reps);

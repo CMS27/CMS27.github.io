@@ -1,9 +1,12 @@
 import { firebaseConfig } from "./config.js";
 
+// Adding ?day=12 to the address opens the offline demo on that day, away from the real scores.
+export const demoDay = new URLSearchParams(location.search).get("day");
+
 const KEY = "31x31-demo-2";
 
 // Both stores offer the same two things: watch(callback) and save(player id, changes).
-export const connect = () => firebaseConfig ? connectFirebase() : connectDemo();
+export const connect = () => firebaseConfig && !demoDay ? connectFirebase() : connectDemo();
 
 async function connectFirebase() {
   const at = "https://www.gstatic.com/firebasejs/10.14.1/firebase-";
