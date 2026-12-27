@@ -10,7 +10,10 @@
         "start": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 200" },
         "joined": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 31" },
         "joker": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 31" },
-        "move": { ".validate": "newData.isString() && newData.val().length <= 20" },
+        "excuse": { ".validate": "newData.isString() && newData.val().length <= 60" },
+        "swap": {
+          "$day": { ".validate": "$day.matches(/^d([1-9]|[12][0-9]|3[01])$/) && newData.isString() && newData.val().length <= 20" }
+        },
         "log": {
           "$day": { ".validate": "$day.matches(/^d([1-9]|[12][0-9]|3[01])$/) && newData.isNumber() && newData.val() >= 1 && newData.val() <= 500" }
         },

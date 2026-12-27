@@ -47,6 +47,7 @@ sitemap: false
           <img id="mascot" alt="The coach: a very muscular cartoon Clément" width="320" height="336">
           <canvas class="signature" id="lettering" width="1200" height="468" role="img" aria-label="AlphaCoach"></canvas>
         </div>
+        <p id="fuel"></p>
 
       </div>
 
@@ -84,12 +85,14 @@ sitemap: false
             <button type="button" id="reps-more" aria-label="more">+</button>
           </div>
           <button class="big" type="button" id="done">i did it!</button>
+          <button class="small wide" type="button" id="use-planb">plan b</button>
           <button class="small wide" type="button" id="use-joker">play my joker</button>
         </div>
         <div id="after">
           <a class="big whatsapp" id="whatsapp" target="_blank" rel="noopener">share on whatsapp</a>
           <button class="plain" type="button" id="undo">oops, undo</button>
         </div>
+        <button class="big gold" type="button" id="get-diploma" hidden>get my diploma</button>
         <button class="plain" type="button" id="switch">not you? switch player</button>
       </div>
     </section>
@@ -99,7 +102,7 @@ sitemap: false
         <h2>january</h2>
         <button class="small" type="button" id="copy">copy everyone's scores</button>
       </div>
-      <p class="legend"><span><i class="box done">✓</i> done</span> <span><i class="box missed">✗</i> skipped</span> <span><i class="box joker">J</i> joker</span> <span><i class="box now">?</i> today</span></p>
+      <p class="legend"><span><i class="box done">✓</i> done</span> <span><i class="box missed">✗</i> skipped</span> <span><i class="box planb">B</i> plan b</span> <span><i class="box joker">J</i> joker</span> <span><i class="box now">?</i> today</span></p>
       <div id="players"></div>
     </section>
 
@@ -118,7 +121,11 @@ sitemap: false
       <li>tough day? do fewer and log it. it still counts, and your next targets adjust.</li>
       <li>a skipped day is a red box. your streak restarts, your level stays.</li>
       <li>5 days in a row earns your avatar a bronze border, 10 a silver one, 20 a gold one. yours to keep.</li>
-      <li>one joker for the whole month: do something else that day, like a 1 min plank, and keep your streak.</li>
+      <li>plan b, 3 times in the month: swap push-ups for a plank, squats, a wall sit or burpees. it counts, streak included.</li>
+      <li>one joker for the whole month: a real day off, and your streak survives. the price is a terrible excuse that everyone can read.</li>
+      <li>skipped yesterday? your avatar wears a clown nose until your next set.</li>
+      <li>every push-up from the group feeds the coach. he grows. nobody knows when he'll stop.</li>
+      <li>finish january and you get a very official diploma.</li>
       <li>nobody checks. the coach knows.</li>
     </ul>
     <form method="dialog"><button class="big">got it</button></form>
@@ -126,9 +133,24 @@ sitemap: false
 
   <dialog id="joker" class="panel" aria-labelledby="joker-title">
     <h2 id="joker-title">play your joker?</h2>
-    <p>you only get one this month. what are you doing instead of push-ups?</p>
-    <div id="moves"></div>
+    <p>a real day off, once this month. pick your excuse. everyone will see it.</p>
+    <div id="excuses"></div>
     <form method="dialog"><button class="plain">keep it for later</button></form>
+  </dialog>
+
+  <dialog id="planb" class="panel" aria-labelledby="planb-title">
+    <h2 id="planb-title">plan b</h2>
+    <p>no push-ups today, but no sofa either. what are you doing instead?</p>
+    <div id="moves"></div>
+    <form method="dialog"><button class="plain">fine, push-ups</button></form>
+  </dialog>
+
+  <dialog id="diploma" class="panel" aria-labelledby="diploma-title">
+    <h2 id="diploma-title">your diploma</h2>
+    <canvas id="diploma-art" width="1200" height="860" role="img"></canvas>
+    <button class="big whatsapp" type="button" id="share-diploma">share it</button>
+    <button class="small wide" type="button" id="save-diploma">save the picture</button>
+    <form method="dialog"><button class="plain">close</button></form>
   </dialog>
 </body>
 </html>

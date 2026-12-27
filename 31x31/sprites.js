@@ -9,13 +9,14 @@ const tint = (hex, f) => "#" + [1, 3, 5].map(i => {
 const full = c => c.length === 4 ? "#" + [...c.slice(1)].map(x => x + x).join("") : c;
 
 class Grid {
-  constructor(w, h) { this.w = w; this.h = h; this.W = w * K; this.H = h * K; this.px = new Array(this.W * this.H).fill(null); }
+  // side: extra room left and right of the drawing
+  constructor(w, h, side = 0) { this.w = w; this.h = h; this.side = side; this.W = (w + 2 * side) * K; this.H = h * K; this.px = new Array(this.W * this.H).fill(null); }
   dot(x, y, c) { if (x >= 0 && y >= 0 && x < this.W && y < this.H) this.px[y * this.W + x] = c; }
   // Fill every real pixel inside a box (in units) where color(x, y) returns something.
   fill(x0, y0, x1, y1, color) {
     for (let j = Math.floor(y0 * K); j < y1 * K; j++) for (let i = Math.floor(x0 * K); i < x1 * K; i++) {
       const c = color((i + .5) / K, (j + .5) / K);
-      if (c) this.dot(i, j, c);
+      if (c) this.dot(i + this.side * K, j, c);
     }
     return this;
   }
@@ -107,13 +108,24 @@ function person(o) {
   return g.outline();
 }
 
+// On his bike: thick wavy dark hair, white shirt, small calm smile.
 function cyclist() {
-  const g = new Grid(32, 32), hair = "#17131c";
-  for (const x of [7, 25]) { g.oval(x, 25, 6, 6, "#30303c"); g.oval(x, 25, 4.3, 4.3, "#e9eef2"); g.rect(x - 1, 24, 2, 2, "#30303c"); }
-  g.line(7, 25, 13, 19, 2, "#e8443a").line(13, 19, 22, 19, 2, "#e8443a").line(15, 25, 22, 19, 2, "#e8443a").line(7, 25, 15, 25, 2, "#e8443a").line(22, 17, 25, 25, 2, "#e8443a");
-  g.line(11, 18, 14, 14, 5, "#ffcf33").line(16, 16, 22, 17, 2, SKIN).line(13, 19, 17, 22, 3, "#2b4fa8").line(17, 22, 15, 27, 2, SKIN);
-  g.oval(17, 8, 7, 7, SKIN).oval(17, 6, 7.5, 5.5, hair, (x, y) => y < 5 || x < 12 && y < 9);
-  g.rect(15, 6, 2, 2, INK).rect(20, 6, 2, 2, INK).rect(14, 9, 9, 4, INK).rect(15, 10, 7, 2, WHITE);
+  const g = new Grid(32, 32), hair = "#2a1d1b", shirt = "#f4f1ee";
+  for (const x of [6.5, 25.5]) { g.oval(x, 26, 5.6, 5.6, "#30303c"); g.oval(x, 26, 4.1, 4.1, "#e9eef2"); g.rect(x - 1, 25, 2, 2, "#30303c"); }
+  g.line(6, 25.5, 12, 21, 1.6, "#e8443a").line(12, 21, 21.5, 21, 1.6, "#e8443a").line(14, 25.5, 21.5, 21, 1.6, "#e8443a").line(6, 25.5, 14, 25.5, 1.6, "#e8443a").line(21.5, 18.5, 24.7, 25.5, 1.6, "#e8443a").line(20.5, 18, 24, 17.6, 1.3, INK);
+  g.line(10.5, 18, 12.5, 15, 6, shirt).line(11.5, 20, 16.5, 21.5, 3, "#34436b").line(16.8, 21.6, 14.6, 27, 2.2, "#34436b").rect(13.8, 28, 4, 1.6, WHITE);
+  g.line(16.5, 16.6, 20.5, 18, 2.4, shirt).oval(22.4, 18.6, 1.3, 1.2, SKIN);
+  g.rect(14, 14, 4.5, 3.5, SKIN_D);
+  g.oval(16.6, 8.8, 5.9, 7.2, SKIN).oval(10.8, 9.6, 1.4, 2, SKIN).oval(10.9, 9.7, .6, 1, SKIN_D);
+  g.poly([[13.2, 15.4], [16, 17.6], [14, 19], [12, 16.4]], WHITE).poly([[19.4, 15.2], [16, 17.6], [18.4, 18.8], [20.4, 16.2]], WHITE);
+  // hair: a full wavy top, short at the side
+  for (const [x, y, r] of [[11.6, 5.2, 2.4], [13.6, 3.3, 2.6], [16.6, 2.7, 2.6], [19.6, 3.2, 2.5], [21.7, 4.9, 2.1]]) g.oval(x, y, r, r, hair);
+  g.poly([[10.4, 4], [22.6, 4], [22.4, 6.6], [20, 5.4], [16.5, 6], [13, 5.6], [12.2, 8.6], [10.4, 8.4]], hair);
+  g.line(13, 2.6, 15, 1.8, .5, "#5d4540").line(17.4, 1.8, 19.8, 2.6, .5, "#5d4540");
+  // face
+  g.line(13.4, 7.2, 15.6, 7, .8, hair).line(18, 7, 20.2, 7.2, .8, hair);
+  g.oval(14.8, 9, .9, 1.2, INK).oval(19.4, 9, .9, 1.2, INK).oval(14.5, 8.6, .3, .35, WHITE).oval(19.1, 8.6, .3, .35, WHITE);
+  g.oval(17.3, 11, 1, .75, SKIN_D).line(15.4, 13, 17.4, 13.3, .6, "#a5473d").line(17.2, 13.3, 19, 12.7, .6, "#a5473d");
   return g.outline();
 }
 
@@ -176,40 +188,51 @@ export const AVATARS = {
   banana: { bg: "#9fb4ff", art: () => creature(g => g.oval(16, 17, 7, 14, "#ffd93b").rect(14, 1, 4, 4, "#6b4a1e").oval(20, 18, 2, 11, "#f0b91f").rect(11, 12, 3, 3, INK).rect(17, 12, 3, 3, INK).rect(11, 12, 1, 1, WHITE).rect(17, 12, 1, 1, WHITE).rect(12, 18, 7, 3, INK).rect(13, 18, 5, 1, WHITE).rect(5, 17, 4, 2, "#ffd93b").rect(23, 17, 4, 2, "#ffd93b")) },
 };
 
+// Where the clown nose goes, for faces whose nose is not in the usual place.
+const NOSES = { bike: [17.3, 11, .65], nose: [16, 18.6], robot: [16, 15.4], cat: [16, 18], ninja: [16, 17], dino: [26.8, 11.6], banana: [15.5, 16.5] };
+
 const cache = {};
-export function avatarURL(id) {
+export function avatarURL(id, clown) {
   if (!Object.hasOwn(AVATARS, id)) id = "robot";
-  return cache[id] ||= AVATARS[id].art().url();
+  return cache[id + (clown ? " clown" : "")] ||= (() => {
+    const g = AVATARS[id].art(), [x, y, r = 1] = NOSES[id] || [16, 17];
+    if (clown) g.oval(x, y, 2.8 * r + .5, 2.8 * r + .5, INK).oval(x, y, 2.8 * r, 2.8 * r, "#f0283c").oval(x - r, y - 1.1 * r, .8 * r, .6 * r, "#ffffff");
+    return g.url();
+  })();
 }
 
 // The mascot: enormous arms, very small legs. pose: "flex", "hips" or "cheer". mood: "happy", "sad" or "proud".
-export function mascotURL(pose, mood) {
-  return cache[pose + mood] ||= drawMascot(pose, mood).url();
+// bulk goes from 0 (already ripped) to 1 (absurd): the upper body grows, the head and legs do not.
+export function mascotURL(pose, mood, bulk = 0) {
+  return cache[pose + mood + bulk] ||= drawMascot(pose, mood, bulk).url();
 }
+const sideRoom = bulk => Math.ceil(bulk * 18);
+export const mascotWidth = bulk => (80 + 2 * sideRoom(bulk)) * 3.75;      // width on the page, in pixels
 
-function drawMascot(pose, mood) {
-  const g = new Grid(80, 84), S = "#f6bf94", D = "#c98357", up = pose !== "hips", cheer = pose === "cheer";
+function drawMascot(pose, mood, bulk) {
+  const g = new Grid(80, 84, sideRoom(bulk)), out = x => 40 - (40 - x) * (1 + .4 * bulk), fat = 1 + .65 * bulk, S = "#f6bf94", D = "#c98357", up = pose !== "hips", cheer = pose === "cheer";
   // legs, shoes, shorts
   g.both((m, d) => {
     g.oval(m(35.5), 71, 2.8, 6.5, S).oval(m(35), 79, 4, 2.6, "#ef5b4f").rect(m(35) - 4, 80, 8, 1.4, "#ffffff");
   });
   g.poly([[30.5, 57], [49.500, 57], [50, 68.500], [41.500, 68.500], [40, 64], [38.500, 68.500], [30, 68.500]], "#4a6fd0", 45).rect(30.5, 56.500, 19, 2.2, "#ffd257");
   // back and waist
-  g.poly([[21, 30], [59, 30], [59, 37], [55, 45], [49, 57], [31, 57], [25, 45], [21, 37]], S, 52);
+  g.poly([[21, 30], [59, 30], [59, 37], [55, 45], [49, 57], [31, 57], [25, 45], [21, 37]].map(([x, y]) => [y < 50 ? out(x) : x, y]), S, 52);
   g.both(m => {
-    const E = (x, y, rx, ry, c = S) => g.oval(m(x), y, rx, ry, c);
-    E(31, 28.500, 9, 4.500);
+    const E = (x, y, rx, ry, c = S) => g.oval(m(out(x)), y, rx * fat, ry * fat, c);
+    E(31, 28.500 - bulk * 2, 9, 4.500 + bulk);
     if (up) {
       E(5.500, cheer ? 20 : 22, 4.400, cheer ? 11 : 9.500);
       E(12.500, 34, 8, 5); E(12, 29.500, 7, 6.500); E(20.500, 32, 7.300, 7);
       E(8, cheer ? 9 : 12, 4.600, 4.400);
-      for (const y of [-1.500, .500, 2.500]) g.rect(m(9.500) - 1.500, (cheer ? 9 : 12) + y, 3, .5, D);
+      for (const y of [-1.500, .500, 2.500]) g.rect(m(out(9.500)) - 1.500, (cheer ? 9 : 12) + y, 3, .5, D);
     } else {
       E(20, 57, 4.800, 4.200); E(15, 50, 5, 7.500); E(13.500, 40, 6.300, 8.500); E(19.500, 33, 7.500, 7.200);
-      for (const y of [56, 57.500, 59]) g.rect(m(21.500) - 1.500, y, 3, .5, D);
+      for (const y of [56, 57.500, 59]) g.rect(m(out(21.500)) - 1.500, y, 3, .5, D);
     }
-    E(31.500, 37.800, 8.300, 6, D); E(31.500, 36.800, 8.300, 6.200); E(26.500, 39.500, 1, .8, "#b9694c");
-    for (const y of [45.500, 49.700, 53.900]) { E(36.600, y + .6, 3.300, 2.100, D); E(36.600, y, 3.300, 2.100); g.oval(m(36.600) - 1, y - .7, 1.200, .5, "#ffe3c9"); }
+    const pec = (y, ry, c) => g.oval(m(31.7 - bulk * 5), y, 8.300 + bulk * 5, ry + bulk * 2.8, c);
+    pec(37.800, 6, D); pec(36.800, 6.200, S); g.oval(m(26.5 - bulk * 8), 39.500 + bulk * 1.5, 1, .8, "#b9694c");
+    for (const y of [45.500, 49.700, 53.900]) { g.oval(m(36.600), y + .6, 3.300, 2.100, D).oval(m(36.600), y, 3.300, 2.100, S); g.oval(m(36.600) - 1, y - .7, 1.200, .5, "#ffe3c9"); }
   });
   g.rect(39.700, 31, .6, 25, D);
   // hair behind, neck, head

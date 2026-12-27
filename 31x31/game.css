@@ -17,7 +17,7 @@ h1 { display: flex; flex-direction: column; margin: 0; font-weight: 400; line-he
 h1 small { margin-top: .35rem; font: 600 .95rem/1 Fredoka, sans-serif; }
 .chips { display: flex; flex-wrap: wrap; gap: .5rem; }
 .chip { padding: .2rem .8rem; border: 2px solid; border-radius: 10px; font-weight: 600; font-size: 1rem; }
-.chip.pink { background: #ffe3ea; color: #a13558; } .chip.green { background: #ddf6e6; color: #1f6b41; } .chip.violet { background: #ebe3fd; color: #5d3fa3; }
+.chip.pink { background: #ffe3ea; color: #a13558; } .chip.green { background: #ddf6e6; color: #1f6b41; } .chip.violet { background: #ebe3fd; color: #5d3fa3; } .chip.blue { background: #dcf0fd; color: #1d5f8c; }
 .hud .level { flex: 1 1 14rem; margin: 0; } .hud .tools { margin-left: auto; }
 h2 { margin: 0 0 .6rem; font-size: 1.8rem; font-weight: 400; line-height: 1.2; }
 
@@ -38,8 +38,9 @@ h2 { margin: 0 0 .6rem; font-size: 1.8rem; font-weight: 400; line-height: 1.2; }
     repeating-conic-gradient(from 0deg at 50% 45%, #ffdcc8 0 12deg, #ffe9dc 12deg 24deg);
 }
 .arena::before { content: ""; position: absolute; bottom: 110px; width: 210px; height: 20px; border-radius: 50%; background: #3b2a4a33; }
-#mascot { position: relative; width: 300px; height: 315px; transform-origin: bottom; animation: breathe 2.2s ease-in-out infinite; }
-#mascot.pushup { height: 157px; animation: none; }
+#fuel { margin: .7rem 0 0; text-align: center; font-size: 1rem; }
+#mascot { position: relative; width: 300px; max-width: 110%; height: auto; transform-origin: bottom; animation: breathe 2.2s ease-in-out infinite; }
+#mascot.pushup { width: 300px; height: 157px; animation: none; }
 .signature { position: absolute; bottom: 2px; left: 50%; width: min(370px, 92%); height: auto; transform: translateX(-50%); }
 @keyframes breathe { 50% { transform: scale(1.012, 1.02); } }
 .arena:has(.pushup)::before { width: 290px; }
@@ -65,7 +66,13 @@ button:focus-visible, input:focus-visible { outline: 4px solid #2b4fa8; outline-
 button:disabled { opacity: .5; cursor: default; }
 .plain { display: block; margin: .8rem 0 0; padding: .2rem 0; background: none; border: 0; border-radius: 4px; font: inherit; font-size: 1.05rem; text-decoration: underline; }
 .wide { display: block; width: 100%; margin-top: .9rem; }
-#use-joker, #moves button { background: #e2d6fb; }
+#use-joker, #excuses button { background: #e2d6fb; }
+#use-planb, #moves button { background: #cdeafc; }
+.gold { margin-top: 1rem; background: linear-gradient(#ffe9a8 0 48%, #ffcf5c 52%); }
+.poke { display: inline-block; margin-top: .3rem; padding: .1rem .7rem; border: 2px solid var(--ink); border-radius: 9px; background: #ffe3ea; color: var(--ink); font: 400 .95rem/1.4 var(--title); text-decoration: none; }
+.excuse { grid-column: 1 / -1; margin: 0; font-size: 1rem; }
+#diploma { max-width: min(46rem, 96vw); }
+#diploma-art { display: block; width: 100%; height: auto; margin-bottom: 1rem; border-radius: 8px; }
 .whatsapp { display: block; border: 3px solid var(--ink); border-radius: 14px; background: linear-gradient(#a9efc0 0 48%, #86dfa5 52%); color: var(--ink); font-family: var(--title); text-align: center; text-decoration: none; }
 a:focus-visible { outline: 4px solid #2b4fa8; outline-offset: 2px; }
 #returning { margin-bottom: 1.5rem; padding-bottom: 1.5rem; border-bottom: 2px dashed #cfc3dd; }
@@ -100,6 +107,7 @@ dialog p { margin: 0 0 1rem; }
 .box { display: grid; place-items: center; aspect-ratio: 1; min-width: 0; border: 2px solid #cfc3dd; border-radius: 6px; background: #fff; font: .8rem/1 Fredoka, sans-serif; color: #756a80; }
 .box.done { background: linear-gradient(#a5ebbf, #6fcf95); border-color: #3a8f60; color: #14502f; font-weight: bold; }
 .box.joker { background: linear-gradient(#d9c8ff, #bba3f3); border-color: #7a5bc4; color: #3d2380; font-weight: bold; }
+.box.planb { background: linear-gradient(#c3e8ff, #8cc9f2); border-color: #3b83b5; color: #12486d; font-weight: bold; }
 .box.missed { background: linear-gradient(#ffaaa5, #f77f7f); border-color: #bd4a50; color: #6b1420; font-weight: bold; }
 .box.off { background: var(--grey); }
 .box.now { background: var(--yellow); border-color: var(--ink); color: var(--ink); animation: blink 1s steps(2, jump-none) infinite; }

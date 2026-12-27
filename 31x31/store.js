@@ -1,8 +1,9 @@
 import { firebaseConfig } from "./config.js";
+import { EXCUSES } from "./rules.js";
 
 // Offline demo, away from the real scores: ?demo starts on December 31 and moves on one day at a time
 // with the "next day" button; ?day=12 jumps to a day.
-const KEY = "31x31-demo-3", DAY = "31x31-demo-day", query = new URLSearchParams(location.search);
+const KEY = "31x31-demo-4", DAY = "31x31-demo-day", query = new URLSearchParams(location.search);
 export const demo = !firebaseConfig || query.has("demo") || query.has("day");
 export function demoDay() {
   let saved = null;
@@ -57,7 +58,9 @@ function demoPlayers() {
   const make = (name, avatar, start, skipped, joker) => {
     const log = {};
     for (let d = 1; d <= 31; d++) if (!skipped.includes(d) && d !== joker) log["d" + d] = Math.round(start + (31 - start) * (d - 1) / 30);
-    return { name, avatar, start, joined: 1, log, ...(joker && { joker, move: "1 min plank" }) };
+    return { name, avatar, start, joined: 1, log, ...(joker && { joker, excuse: EXCUSES[0] }) };
   };
-  return { demo1: make("DEMO 1", "specs", 8, [4, 9]), demo2: make("DEMO 2", "cap", 12, [], 5), demo3: make("DEMO 3", "bike", 6, [2, 3, 7, 11]), demo4: make("DEMO 4", "nose", 10, [6]) };
+  const all = { demo1: make("DEMO 1", "specs", 8, [4, 9]), demo2: make("DEMO 2", "cap", 12, [], 5), demo3: make("DEMO 3", "bike", 6, [2, 3, 7, 11]), demo4: make("DEMO 4", "nose", 10, [6]) };
+  delete all.demo4.log.d3; all.demo4.swap = { d3: "30 squats" };
+  return all;
 }

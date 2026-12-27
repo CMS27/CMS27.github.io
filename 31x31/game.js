@@ -1,8 +1,9 @@
-import { AVATARS, avatarURL, mascotURL, pushupURL } from "./sprites.js";
-import { DAYS, GOAL, JOKER_MOVES, today, summary, badge } from "./rules.js";
+import { AVATARS, avatarURL, mascotURL, mascotWidth, pushupURL } from "./sprites.js";
+import { DAYS, GOAL, PLAN_B, PLAN_B_MAX, EXCUSES, today, summary, badge, coachBulk } from "./rules.js";
 import { connect, demo, demoDay, goToDemoDay, restartDemo } from "./store.js";
 import { soundOn, setSound, click, push, win } from "./sound.js";
 import { drawLettering } from "./lettering.js";
+import { drawDiploma } from "./diploma.js";
 
 const $ = id => document.getElementById(id);
 const pick = list => list[Math.floor(Math.random() * list.length)];
@@ -17,11 +18,19 @@ const LINES = {
   missed: ["yesterday i waited for you. alone. shirtless.", "a red box. my left pec is crying too.", "it's fine. i'm not angry. just very, very big."],
   less: ["fewer than planned, still more than the couch.", "a small set is still a set. see you tomorrow."],
   done: ["YES! your chest just sent me a thank you note.", "beautiful. same time tomorrow?", "that's it. sleeves are now optional.", "i felt that from here."],
-  joker: ["a joker. bold. i respect the paperwork.", "joker accepted. my abs salute your abs."],
+  joker: ["a joker. bold. i respect the paperwork.", "i have read your excuse. my abs are laughing.", "a day off? what is a day off?"],
+  planb: ["plan b accepted. sweat is sweat.", "not a push-up, but i'll allow it.", "the floor misses you. see it tomorrow."],
   goal: ["31 IN A ROW! take my sunglasses. no wait, keep off my sunglasses.", "31! the student has become the wardrobe."],
   after: ["january is over. the biceps are forever."],
 };
-const LOOKS = { hello: ["flex", "happy"], before: ["hips", "happy"], todo: ["hips", "happy"], missed: ["hips", "sad"], less: ["hips", "happy"], done: ["flex", "happy"], joker: ["flex", "happy"], goal: ["cheer", "proud"], after: ["cheer", "proud"] };
+const TAUNTS = [
+  name => `${name}, the floor is waiting for you. it's getting emotional.`,
+  name => `${name}, my grandmother has finished hers. she also did yours.`,
+  name => `${name}, your push-ups called. they feel abandoned.`,
+  name => `${name}, even your avatar is stretching. what's your excuse?`,
+  name => `${name}, i took my shirt off for this. do not waste it.`,
+];
+const LOOKS = { planb: ["flex", "happy"], hello: ["flex", "happy"], before: ["hips", "happy"], todo: ["hips", "happy"], missed: ["hips", "sad"], less: ["hips", "happy"], done: ["flex", "happy"], joker: ["flex", "happy"], goal: ["cheer", "proud"], after: ["cheer", "proud"] };
 
 // Which player this browser is. Anyone can tap an existing profile, so a new phone is no problem.
 const ME = demo ? "31x31-me-demo" : "31x31-me";
@@ -35,8 +44,11 @@ function setMe(id) {
 let store, players = {}, summaries = {}, day = demo ? demoDay() : today(), start = 6, reps = 0, shownTarget = null, busy = false, lastMood = "";
 
 function coach(mood) {
+  const all = Object.values(summaries), bulk = coachBulk(all);
   $("mascot").className = "";
-  $("mascot").src = mascotURL(...LOOKS[mood]);
+  $("mascot").style.width = mascotWidth(bulk) + "px";
+  $("mascot").src = mascotURL(...LOOKS[mood], bulk);
+  $("fuel").textContent = `powered by ${all.reduce((sum, s) => sum + s.total, 0)} push-ups from the group. feed him.`;
   if (mood !== lastMood) $("speech").textContent = pick(LINES[mood]);
   lastMood = mood;
 }
@@ -73,11 +85,12 @@ function renderHud(me, sum) {
   $("bar").setAttribute("aria-valuenow", level);
   $("bar").firstElementChild.style.width = level / GOAL * 100 + "%";
   $("bar").lastElementChild.textContent = `${level} / ${GOAL}`;
-  $("chips").replaceChildren(el("span", "chip pink", "streak " + sum.streak), el("span", "chip green", "days done " + sum.done), el("span", "chip violet", me.joker ? "joker used" : "1 joker left"));
+  $("chips").replaceChildren(el("span", "chip pink", "streak " + sum.streak), el("span", "chip green", "days done " + sum.done), el("span", "chip blue", `plan b: ${Math.max(0, PLAN_B_MAX - sum.planB)} left`), el("span", "chip violet", me.joker ? "joker used" : "1 joker left"));
 }
 
 function renderToday(me, sum) {
-  const now = sum.days[day - 1], playing = day >= 1 && day <= DAYS, cleared = playing && (now.state === "done" || now.state === "joker");
+  const now = sum.days[day - 1], playing = day >= 1 && day <= DAYS, cleared = playing && ["done", "planb", "joker"].includes(now.state);
+  $("get-diploma").hidden = !(day > DAYS || day === DAYS && cleared);
   $("play").hidden = !playing || cleared;
   $("after").hidden = !cleared;
   if (day < 1) {
@@ -89,12 +102,12 @@ function renderToday(me, sum) {
     $("day-text").textContent = `${sum.done} days done out of ${DAYS}. best set: ${sum.record}.`;
     coach("after");
   } else if (cleared) {
-    const next = sum.days[day], joker = now.state === "joker";
+    const next = sum.days[day], other = now.state !== "done";
     const won = sum.streak === sum.best && badge(sum.best) !== badge(sum.best - 1) ? badge(sum.best) : "";
     $("day-title").textContent = `day ${day}: cleared!`;
-    $("day-text").textContent = (joker ? `joker played: ${me.move}.` : `${now.reps} push-ups in the bag.`) + (next ? ` tomorrow: ${next.target} push-ups.` : "") + (won ? ` ${sum.best} days in a row: ${won} badge unlocked!` : "");
+    $("day-text").textContent = (now.state === "joker" ? `joker played. your excuse: "${me.excuse}".` : other ? `plan b: ${me.swap["d" + day]}.` : `${now.reps} push-ups in the bag.`) + (next ? ` tomorrow: ${next.target} push-ups.` : "") + (won ? ` ${sum.best} days in a row: ${won} badge unlocked!` : "");
     $("whatsapp").href = "https://wa.me/?text=" + encodeURIComponent(shareText(me, sum));
-    coach(joker ? "joker" : now.reps >= GOAL ? "goal" : now.reps < now.target ? "less" : "done");
+    coach(other ? now.state : now.reps >= GOAL ? "goal" : now.reps < now.target ? "less" : "done");
   } else {
     if (shownTarget !== now.target) { shownTarget = now.target; reps = now.target; }
     $("day-title").textContent = `day ${day} of ${DAYS}`;
@@ -102,17 +115,20 @@ function renderToday(me, sum) {
     $("reps").textContent = reps;
     $("reps-less").disabled = reps <= 1;
     $("use-joker").disabled = !!me.joker;
-    $("use-joker").textContent = me.joker ? `joker already played on day ${me.joker}` : "can't do push-ups today? play your joker";
+    $("use-joker").textContent = me.joker ? `joker already played on day ${me.joker}` : "joker: take the day off (once)";
+    const left = PLAN_B_MAX - sum.planB;
+    $("use-planb").disabled = left <= 0;
+    $("use-planb").textContent = left > 0 ? `plan b: do something else (${left} left)` : "no plan b left. push-ups it is";
     coach(sum.days[day - 2]?.state === "missed" ? "missed" : "todo");
   }
 }
 
-const SQUARES = { done: "🟩", missed: "🟥", joker: "🟪", now: "⬜", off: "⬛" };
+const SQUARES = { done: "🟩", missed: "🟥", planb: "🟦", joker: "🟪", now: "⬜", off: "⬛" };
 const squares = sum => sum.days.slice(0, Math.min(day, DAYS)).map(d => SQUARES[d.state]).join("");
 
 function shareText(me, sum) {
   const now = sum.days[day - 1];
-  const feat = now.state === "joker" ? `joker played: ${me.move} 🃏` : now.reps >= GOAL ? `${now.reps} push-ups in a row. GOAL REACHED 🏆` : `${now.reps} push-ups in a row 💪`;
+  const feat = now.state === "joker" ? `joker played, because "${me.excuse}" 🃏` : now.state === "planb" ? `plan b, ${me.swap["d" + day]} 🔄` : now.reps >= GOAL ? `${now.reps} push-ups in a row. GOAL REACHED 🏆` : `${now.reps} push-ups in a row 💪`;
   return `*${TITLE}*, day ${day}\n${me.name}: ${feat}\nstreak: ${sum.streak} 🔥\n${squares(sum)}\n${LINK}`;
 }
 
@@ -125,27 +141,34 @@ function el(tag, cls = "", text = "") {
 
 function face(id, sum) {
   const won = sum ? badge(sum.best) : "", img = el("img", won ? "face " + won : "face");
-  img.src = avatarURL(id); img.alt = ""; img.style.setProperty("--bg", AVATARS[id]?.bg || "#ccc");
-  if (won) img.alt = img.title = won + " badge";
+  img.src = avatarURL(id, sum?.clown); img.alt = ""; img.style.setProperty("--bg", AVATARS[id]?.bg || "#ccc");
+  img.alt = img.title = [won && won + " badge", sum?.clown && "clown nose: skipped yesterday"].filter(Boolean).join(", ");
   return img;
 }
 
 const ranking = () => Object.keys(players).sort((a, b) => summaries[b].done - summaries[a].done || summaries[b].record - summaries[a].record);
 
 function renderBoard() {
-  const words = { done: "done", missed: "skipped", joker: "joker", now: "today, not done yet", later: "to come", off: "not playing yet" };
+  const words = { done: "done", missed: "skipped", planb: "plan b", joker: "joker", now: "today, not done yet", later: "to come", off: "not playing yet" };
   $("players").replaceChildren(...ranking().map(id => {
     const p = players[id], sum = summaries[id], row = el("div", "player" + (id === meId ? " me" : ""));
     const who = el("div", "who"), text = el("div"), days = el("div", "days");
     text.append(el("b", "", (sum.record >= GOAL ? "★ " : "") + p.name), `streak ${sum.streak}, best ${sum.record}`);
+    if (players[meId] && id !== meId && sum.days[day - 1]?.state === "now") {
+      const poke = el("a", "poke", "poke 👉");
+      poke.href = "https://wa.me/?text=" + encodeURIComponent(`${pick(TAUNTS)(p.name)}\n${LINK}`);
+      poke.target = "_blank"; poke.rel = "noopener"; poke.title = `send ${p.name} a message from the coach`;
+      text.append(el("br"), poke);
+    }
     who.append(face(p.avatar, sum), text);
     for (const d of sum.days) {
-      const box = el("span", "box " + d.state, { done: "✓", missed: "✗", joker: "J", off: "" }[d.state] ?? d.day);
-      box.title = `jan ${d.day}: ${words[d.state]}` + (d.state === "done" ? `, ${d.reps} push-ups` : d.state === "joker" ? `, ${p.move}` : "");
+      const box = el("span", "box " + d.state, { done: "✓", missed: "✗", planb: "B", joker: "J", off: "" }[d.state] ?? d.day);
+      box.title = `jan ${d.day}: ${words[d.state]}` + (d.state === "done" ? `, ${d.reps} push-ups` : d.state === "joker" ? `, "${p.excuse}"` : d.state === "planb" ? `, ${p.swap["d" + d.day]}` : "");
       box.setAttribute("role", "img"); box.setAttribute("aria-label", box.title);
       days.append(box);
     }
     row.append(who, days);
+    if (p.joker <= day && sum.days[p.joker - 1]?.state === "joker") row.append(el("p", "excuse", `joker on day ${p.joker}: "${p.excuse}"`));
     return row;
   }));
   if (!Object.keys(players).length) $("players").append(el("p", "", "no players yet. be the first."));
@@ -181,11 +204,11 @@ async function save(changes, id = meId) {
 
 function notice(text) { $("notice").textContent = text; $("notice").hidden = !text; }
 
-// The coach does the push-ups with you, then flexes. With a joker, he holds a plank.
+// The coach does the push-ups with you, then flexes. For a plan B, he holds a plank.
 async function celebrate(count) {
   if (!calm) {
     const img = $("mascot");
-    img.className = "pushup";
+    img.className = "pushup"; img.style.width = "";
     document.querySelector(".coach").scrollIntoView({ block: "nearest", behavior: "smooth" });
     if (count) for (let i = 1; i <= Math.min(count, GOAL); i++) {
       const pace = Math.max(60, 170 - i * 8);
@@ -201,7 +224,7 @@ async function celebrate(count) {
 async function clearDay(changes, count) {
   if (busy) return;
   busy = true; $("done").disabled = true;
-  if (await save(changes)) { await celebrate(count); lastMood = ""; }
+  if (await save(changes)) { if (count !== null) await celebrate(count); lastMood = ""; }
   busy = false; $("done").disabled = false;
   render();
 }
@@ -213,12 +236,14 @@ $("gallery").append(...Object.keys(AVATARS).map(id => {
   label.append(input, img);
   return label;
 }));
-$("moves").append(...JOKER_MOVES.map(move => {
-  const button = el("button", "small wide", move);
+const choices = (dialog, list, choose) => list.map(text => {
+  const button = el("button", "small wide", text);
   button.type = "button";
-  button.onclick = () => { $("joker").close(); clearDay({ joker: day, move }, 0); };
+  button.onclick = () => { $(dialog).close(); choose(text); };
   return button;
-}));
+});
+$("moves").append(...choices("planb", PLAN_B, move => clearDay({ ["swap/d" + day]: move }, 0)));
+$("excuses").append(...choices("joker", EXCUSES, excuse => clearDay({ joker: day, excuse }, null)));
 
 const showSound = () => { $("sound").textContent = "sound: " + (soundOn() ? "on" : "off"); $("sound").setAttribute("aria-pressed", soundOn()); };
 $("sound").onclick = () => { setSound(!soundOn()); showSound(); click(); };
@@ -227,6 +252,20 @@ for (const id of ["start-less", "start-more", "reps-less", "reps-more"]) $(id).a
 
 $("show-rules").onclick = () => $("rules").showModal();
 $("use-joker").onclick = () => $("joker").showModal();
+$("use-planb").onclick = () => $("planb").showModal();
+$("get-diploma").onclick = async () => {
+  const me = players[meId];
+  $("diploma-art").setAttribute("aria-label", await drawDiploma($("diploma-art"), me, summaries[meId], coachBulk(Object.values(summaries))));
+  $("diploma").showModal();
+  win(true);
+};
+const diplomaFile = () => new Promise(done => $("diploma-art").toBlob(blob => done(new File([blob], "31x31-diploma.png", { type: "image/png" })), "image/png"));
+$("save-diploma").onclick = async () => {
+  const link = el("a"); link.href = URL.createObjectURL(await diplomaFile()); link.download = "31x31-diploma.png"; link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+};
+$("share-diploma").onclick = async () => { try { await navigator.share({ files: [await diplomaFile()] }); } catch (e) {} };
+$("share-diploma").hidden = !navigator.canShare?.({ files: [new File([""], "a.png", { type: "image/png" })] });
 $("switch").onclick = () => { if (!busy) { setMe(null); render(); } };
 $("start-less").onclick = () => { start = Math.max(1, start - 1); $("start").textContent = start; };
 $("start-more").onclick = () => { start = Math.min(200, start + 1); $("start").textContent = start; };
@@ -236,7 +275,8 @@ $("done").onclick = () => clearDay({ ["log/d" + day]: reps }, reps);
 $("undo").onclick = () => {
   if (busy) return;
   shownTarget = null;
-  save(players[meId].joker === day ? { joker: null, move: null } : { ["log/d" + day]: null });
+  const state = summaries[meId].days[day - 1].state;
+  save(state === "joker" ? { joker: null, excuse: null } : { [(state === "planb" ? "swap/d" : "log/d") + day]: null });
 };
 
 $("new-player").onsubmit = async event => {
