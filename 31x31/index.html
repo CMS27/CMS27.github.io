@@ -133,8 +133,12 @@ sitemap: false
 
   <dialog id="joker" class="panel" aria-labelledby="joker-title">
     <h2 id="joker-title">play your joker?</h2>
-    <p>a real day off, once this month. pick your excuse. everyone will see it.</p>
-    <div id="excuses"></div>
+    <p>a real day off, once this month. the price: an excuse that everyone will see.</p>
+    <form id="excuse-form">
+      <label for="excuse">your excuse</label>
+      <input id="excuse" maxlength="60" autocomplete="off" required>
+      <button class="big" type="submit">take the day off</button>
+    </form>
     <form method="dialog"><button class="plain">keep it for later</button></form>
   </dialog>
 

@@ -66,7 +66,8 @@ button:focus-visible, input:focus-visible { outline: 4px solid #2b4fa8; outline-
 button:disabled { opacity: .5; cursor: default; }
 .plain { display: block; margin: .8rem 0 0; padding: .2rem 0; background: none; border: 0; border-radius: 4px; font: inherit; font-size: 1.05rem; text-decoration: underline; }
 .wide { display: block; width: 100%; margin-top: .9rem; }
-#use-joker, #excuses button { background: #e2d6fb; }
+#excuse { width: 100%; margin-bottom: 1rem; padding: .6rem .8rem; border: 3px solid var(--ink); border-radius: 12px; background: #fff; font: 1.15rem Fredoka, sans-serif; }
+#use-joker { background: #e2d6fb; }
 #use-planb, #moves button { background: #cdeafc; }
 .gold { margin-top: 1rem; background: linear-gradient(#ffe9a8 0 48%, #ffcf5c 52%); }
 .poke { display: inline-block; margin-top: .3rem; padding: .1rem .7rem; border: 2px solid var(--ink); border-radius: 9px; background: #ffe3ea; color: var(--ink); font: 400 .95rem/1.4 var(--title); text-decoration: none; }

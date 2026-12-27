@@ -2,6 +2,7 @@
 export const DAYS = 31, GOAL = 31, YEAR = 2027;
 export const BADGES = [[20, "gold"], [10, "silver"], [5, "bronze"]];   // days in a row needed, best first
 export const PLAN_B = ["1 min plank", "30 squats", "1 min wall sit", "15 burpees"], PLAN_B_MAX = 3;
+// Examples shown in the empty excuse box: players write their own (60 characters at most, as in the database rules).
 export const EXCUSES = ["my dog ate my triceps", "mercury is in retrograde", "i pulled a muscle opening a yogurt", "my horoscope said legs only", "the floor was looking at me weirdly", "i am emotionally sore", "i did 200 yesterday, off camera", "my arms are on strike, it's january"];
 
 // Day of the challenge on this device: 1 to 31 in January, 0 or less before, 32 or more after.

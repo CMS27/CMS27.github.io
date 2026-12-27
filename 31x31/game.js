@@ -243,7 +243,13 @@ const choices = (dialog, list, choose) => list.map(text => {
   return button;
 });
 $("moves").append(...choices("planb", PLAN_B, move => clearDay({ ["swap/d" + day]: move }, 0)));
-$("excuses").append(...choices("joker", EXCUSES, excuse => clearDay({ joker: day, excuse }, null)));
+$("excuse-form").onsubmit = event => {
+  event.preventDefault();
+  const excuse = $("excuse").value.trim();
+  if (!excuse) { $("excuse").value = ""; $("excuse").reportValidity(); return; }
+  $("joker").close(); event.target.reset();
+  clearDay({ joker: day, excuse }, null);
+};
 
 const showSound = () => { $("sound").textContent = "sound: " + (soundOn() ? "on" : "off"); $("sound").setAttribute("aria-pressed", soundOn()); };
 $("sound").onclick = () => { setSound(!soundOn()); showSound(); click(); };
@@ -251,7 +257,7 @@ showSound();
 for (const id of ["start-less", "start-more", "reps-less", "reps-more"]) $(id).addEventListener("click", click);
 
 $("show-rules").onclick = () => $("rules").showModal();
-$("use-joker").onclick = () => $("joker").showModal();
+$("use-joker").onclick = () => { $("excuse").placeholder = pick(EXCUSES); $("joker").showModal(); };
 $("use-planb").onclick = () => $("planb").showModal();
 $("get-diploma").onclick = async () => {
   const me = players[meId];
