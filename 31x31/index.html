@@ -13,7 +13,7 @@ sitemap: false
   <meta property="og:description" content="31 days. 31 push-ups. no excuses.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Fredoka:wght@400..700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lobster&family=Lilita+One&family=Fredoka:wght@400..700&display=swap">
   <link rel="stylesheet" href="game.css">
   <script type="module" src="game.js"></script>
 </head>
@@ -37,7 +37,28 @@ sitemap: false
     <section class="stage" aria-label="today">
       <div class="coach">
         <p class="bubble" id="speech" aria-live="polite">loading...</p>
-        <div class="arena"><img id="mascot" alt="The coach: a very muscular cartoon Clément" width="320" height="336"></div>
+        <div class="arena">
+          <img id="mascot" alt="The coach: a very muscular cartoon Clément" width="320" height="336">
+          <svg class="signature" viewBox="0 0 400 140" role="img" aria-label="AlphaCoach">
+            <defs>
+              <linearGradient id="surf" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#19b8f2"/><stop offset=".42" stop-color="#1fe3ee"/><stop offset=".5" stop-color="#b4fff6"/><stop offset=".58" stop-color="#25dcf0"/><stop offset="1" stop-color="#0c9be0"/>
+              </linearGradient>
+              <g id="lettering" stroke-linejoin="round">
+                <text x="200" y="86" text-anchor="middle" textLength="340" lengthAdjust="spacingAndGlyphs">AlphaCoach</text>
+                <path d="M42 113 Q200 92 366 97 Q374 99 366 103 Q200 104 46 124 Q34 122 42 113Z"/>
+              </g>
+            </defs>
+            <g transform="rotate(-5 200 70)">
+              <use href="#lettering" x="5" y="7" fill="#fff" stroke="#fff" stroke-width="17"/>
+              <use href="#lettering" x="7" y="9" fill="#3f9fe0" stroke="#3f9fe0" stroke-width="7"/>
+              <use href="#lettering" x="4" y="5" fill="#10305e" stroke="#10305e" stroke-width="7"/>
+              <use href="#lettering" fill="#ffe2ad" stroke="#ffe2ad" stroke-width="3.5"/>
+              <use href="#lettering" fill="url(#surf)"/>
+            </g>
+          </svg>
+        </div>
+
       </div>
 
       <div id="join" class="panel" hidden>
