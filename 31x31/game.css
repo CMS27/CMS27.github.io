@@ -116,7 +116,10 @@ dialog p { margin: 0 0 1rem; }
 @media (prefers-reduced-motion: reduce) { .box.now, #mascot { animation: none; } }
 
 /* leaderboard */
-main > section.panel + section.panel { margin-top: 2rem; }
+details.panel { margin-top: 2rem; }
+summary { font: 400 1.6rem/1.2 var(--title); cursor: pointer; border-radius: 6px; }
+summary:focus-visible { outline: 4px solid #2b4fa8; outline-offset: 4px; }
+#leaders { margin-top: 1rem; }
 #leaders { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1rem; }
 .prize { padding: .8rem; border-radius: 14px; background: #f1ebfa; }
 .prize:nth-child(2) { background: #ffeadf; } .prize:nth-child(3) { background: #e0f6e8; } .prize:nth-child(4) { background: #fff3cf; }
