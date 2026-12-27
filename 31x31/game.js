@@ -257,6 +257,14 @@ showSound();
 for (const id of ["start-less", "start-more", "reps-less", "reps-more"]) $(id).addEventListener("click", click);
 
 $("show-rules").onclick = () => $("rules").showModal();
+
+// Welcome pop-up, on the first visit only (players who already have a profile here never see it)
+const WELCOMED = demo ? "31x31-welcomed-demo" : "31x31-welcomed";
+let welcomed = !!meId;
+try { welcomed ||= !!localStorage.getItem(WELCOMED); } catch (e) {}
+$("welcome").onclose = () => { try { localStorage.setItem(WELCOMED, "yes"); } catch (e) {} };
+if (!welcomed) $("welcome").showModal();
+
 $("use-joker").onclick = () => { $("excuse").placeholder = pick(EXCUSES); $("joker").showModal(); };
 $("use-planb").onclick = () => $("planb").showModal();
 $("get-diploma").onclick = async () => {

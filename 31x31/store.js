@@ -16,7 +16,7 @@ export function goToDemoDay(day) {
   query.delete("day");
 }
 export function restartDemo() {
-  try { for (const key of [KEY, DAY, "31x31-me-demo"]) localStorage.removeItem(key); } catch (e) {}
+  try { for (const key of [KEY, DAY, "31x31-me-demo", "31x31-welcomed-demo"]) localStorage.removeItem(key); } catch (e) {}
   location.href = "?demo";
 }
 
