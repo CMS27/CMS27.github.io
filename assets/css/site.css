@@ -98,20 +98,20 @@ h1 + section h2 { margin-top: 0; }
   align-items: center;
   gap: .4rem;
   padding: .15rem .8rem;
-  border: 1px solid var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
   border-radius: 1rem;
   background: none;
-  color: var(--accent);
+  color: color-mix(in srgb, var(--accent) 92%, var(--bg));
   font: inherit;
   font-size: .85rem;
   cursor: pointer;
 }
 .links a:hover, .links button:hover, .links button[aria-expanded="true"] {
-  background: var(--accent);
-  color: var(--bg);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
   text-decoration: none;
 }
-.links .icon { transition: transform .15s; }
+.links .icon { opacity: .65; transition: transform .15s; }
 [aria-expanded="true"] .icon { transform: rotate(180deg); }
 .entry .abstract { max-width: 48rem; margin-top: .8rem; padding-left: 1rem; border-left: 2px solid var(--mark); font-size: .95rem; }
 .abstract p + p { margin-top: .6rem; }
