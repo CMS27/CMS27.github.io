@@ -8,7 +8,9 @@ sitemap: false
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <title>31 x 31</title>
+  <title>31 x 31 by AlphaPacing</title>
+  <meta property="og:title" content="31 x 31 by AlphaPacing">
+  <meta property="og:description" content="31 days. 31 push-ups. no excuses.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Fredoka:wght@400..700&display=swap">
@@ -16,9 +18,17 @@ sitemap: false
   <script type="module" src="game.js"></script>
 </head>
 <body>
-  <header>
-    <h1><span>31</span><i>x</i><span>31</span></h1>
-    <p>31 days. 31 push-ups. no excuses.</p>
+  <header class="panel hud">
+    <h1><span class="logo">31<i>x</i>31</span> <small>by AlphaPacing</small></h1>
+    <div class="level" id="hud-level" hidden>
+      <b id="level"></b>
+      <div class="bar" id="bar" role="progressbar" aria-label="best set, out of 31" aria-valuemin="0" aria-valuemax="31"><i></i><span></span></div>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="tools">
+      <button class="small" type="button" id="show-rules">rules</button>
+      <button class="small" type="button" id="sound" aria-pressed="true">sound: on</button>
+    </div>
   </header>
 
   <main>
@@ -27,52 +37,86 @@ sitemap: false
     <section class="stage" aria-label="today">
       <div class="coach">
         <p class="bubble" id="speech" aria-live="polite">loading...</p>
-        <div class="arena"><img id="mascot" alt="The coach: a very muscular pixel Clément" width="300" height="312"></div>
+        <div class="arena"><img id="mascot" alt="The coach: a very muscular cartoon Clément" width="320" height="336"></div>
       </div>
 
-      <form id="join" class="panel" hidden>
-        <h2>new player</h2>
-        <label for="name">name or pseudo</label>
-        <input id="name" maxlength="12" autocomplete="off" required placeholder="PLAYER 1">
-        <fieldset>
-          <legend>pick your fighter</legend>
-          <div id="gallery"></div>
-        </fieldset>
-        <div class="stepper-label" id="start-label">push-ups you can do in a row, without going too hard</div>
-        <div class="stepper" role="group" aria-labelledby="start-label">
-          <button type="button" id="start-less" aria-label="fewer">-</button>
-          <output id="start">6</output>
-          <button type="button" id="start-more" aria-label="more">+</button>
+      <div id="join" class="panel" hidden>
+        <div id="returning" hidden>
+          <h2>already playing?</h2>
+          <p>tap your profile to pick up where you left off.</p>
+          <div id="profiles"></div>
         </div>
-        <button class="big" type="submit">start</button>
-      </form>
+        <form id="new-player">
+          <h2>new player</h2>
+          <label for="name">name or pseudo</label>
+          <input id="name" maxlength="12" autocomplete="off" required placeholder="PLAYER 1">
+          <fieldset>
+            <legend>pick your fighter</legend>
+            <div id="gallery"></div>
+          </fieldset>
+          <div class="stepper-label" id="start-label">push-ups you can do in a row, without going too hard</div>
+          <div class="stepper" role="group" aria-labelledby="start-label">
+            <button type="button" id="start-less" aria-label="fewer">-</button>
+            <output id="start">6</output>
+            <button type="button" id="start-more" aria-label="more">+</button>
+          </div>
+          <button class="big" type="submit">start</button>
+        </form>
+      </div>
 
       <div id="today" class="panel" hidden>
         <h2 id="day-title"></h2>
         <p id="day-text"></p>
-        <div class="level"><b id="level"></b><div class="bar" id="bar" role="progressbar" aria-label="best set, out of 31" aria-valuemin="0" aria-valuemax="31"><i></i><span></span></div></div>
-        <div class="stepper" id="reps-box" role="group" aria-label="push-ups done today">
-          <button type="button" id="reps-less" aria-label="fewer">-</button>
-          <output id="reps"></output>
-          <button type="button" id="reps-more" aria-label="more">+</button>
+        <div id="play">
+          <div class="stepper" role="group" aria-label="push-ups done today">
+            <button type="button" id="reps-less" aria-label="fewer">-</button>
+            <output id="reps"></output>
+            <button type="button" id="reps-more" aria-label="more">+</button>
+          </div>
+          <button class="big" type="button" id="done">i did it!</button>
+          <button class="small wide" type="button" id="use-joker">play my joker</button>
         </div>
-        <button class="big" type="button" id="done">i did it!</button>
-        <button class="small" type="button" id="undo">oops, undo</button>
-        <dl id="stats"></dl>
+        <div id="after">
+          <a class="big whatsapp" id="whatsapp" target="_blank" rel="noopener">share on whatsapp</a>
+          <button class="plain" type="button" id="undo">oops, undo</button>
+        </div>
+        <button class="plain" type="button" id="switch">not you? switch player</button>
       </div>
+    </section>
+
+    <section class="panel" aria-labelledby="leaders-title">
+      <h2 id="leaders-title">leaderboard</h2>
+      <div id="leaders"></div>
     </section>
 
     <section class="panel board" aria-label="calendar">
       <div class="board-head">
         <h2>january</h2>
-        <div class="tools">
-          <button class="small" type="button" id="sound" aria-pressed="true">sound: on</button>
-          <button class="small" type="button" id="copy">copy for the group chat</button>
-        </div>
+        <button class="small" type="button" id="copy">copy everyone's scores</button>
       </div>
-      <p class="legend"><span class="box done">✓</span> done <span class="box missed">✗</span> skipped <span class="box now">?</span> today</p>
+      <p class="legend"><span><i class="box done">✓</i> done</span> <span><i class="box missed">✗</i> skipped</span> <span><i class="box joker">J</i> joker</span> <span><i class="box now">?</i> today</span></p>
       <div id="players"></div>
     </section>
   </main>
+
+  <dialog id="rules" class="panel" aria-labelledby="rules-title">
+    <h2 id="rules-title">the rules</h2>
+    <ul>
+      <li>one set of push-ups a day, from january 1 to 31.</li>
+      <li>start at your own level. the target climbs to 31 in a row by january 31.</li>
+      <li>feeling strong? do more and log it. your next targets follow.</li>
+      <li>a skipped day is a red box. your streak restarts, your level stays.</li>
+      <li>one joker for the whole month: do something else that day, like a 1 min plank, and keep your streak.</li>
+      <li>nobody checks. the coach knows.</li>
+    </ul>
+    <form method="dialog"><button class="big">got it</button></form>
+  </dialog>
+
+  <dialog id="joker" class="panel" aria-labelledby="joker-title">
+    <h2 id="joker-title">play your joker?</h2>
+    <p>you only get one this month. what are you doing instead of push-ups?</p>
+    <div id="moves"></div>
+    <form method="dialog"><button class="plain">keep it for later</button></form>
+  </dialog>
 </body>
 </html>
