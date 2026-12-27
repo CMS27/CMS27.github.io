@@ -1,12 +1,26 @@
 import { firebaseConfig } from "./config.js";
 
-// Adding ?day=12 to the address opens the offline demo on that day, away from the real scores.
-export const demoDay = new URLSearchParams(location.search).get("day");
-
-const KEY = "31x31-demo-2";
+// Offline demo, away from the real scores: ?demo starts on December 31 and moves on one day at a time
+// with the "next day" button; ?day=12 jumps to a day.
+const KEY = "31x31-demo-3", DAY = "31x31-demo-day", query = new URLSearchParams(location.search);
+export const demo = !firebaseConfig || query.has("demo") || query.has("day");
+export function demoDay() {
+  let saved = null;
+  try { saved = localStorage.getItem(DAY); } catch (e) {}
+  return Math.max(0, Math.min(32, Math.round(Number(query.get("day") || saved)) || 0));
+}
+export function goToDemoDay(day) {
+  try { localStorage.setItem(DAY, day); } catch (e) {}
+  if (query.has("day")) history.replaceState(null, "", "?demo");
+  query.delete("day");
+}
+export function restartDemo() {
+  try { for (const key of [KEY, DAY, "31x31-me-demo"]) localStorage.removeItem(key); } catch (e) {}
+  location.href = "?demo";
+}
 
 // Both stores offer the same two things: watch(callback) and save(player id, changes).
-export const connect = () => firebaseConfig && !demoDay ? connectFirebase() : connectDemo();
+export const connect = () => demo ? connectDemo() : connectFirebase();
 
 async function connectFirebase() {
   const at = "https://www.gstatic.com/firebasejs/10.14.1/firebase-";
@@ -15,7 +29,6 @@ async function connectFirebase() {
   await auth.signInAnonymously(auth.getAuth(app));
   const root = db.getDatabase(app);
   return {
-    demo: false,
     watch: (show, fail) => db.onValue(db.ref(root, "players"), snap => show(snap.val() || {}), fail),
     save: (id, changes) => db.update(db.ref(root, "players/" + id), changes),
   };
@@ -27,7 +40,6 @@ async function connectDemo() {
   players ||= demoPlayers();
   let show = () => {};
   return {
-    demo: true,
     watch: callback => { show = callback; show(players); },
     save: async (id, changes) => {
       const player = players[id] ||= {};

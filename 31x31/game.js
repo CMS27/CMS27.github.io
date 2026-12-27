@@ -1,7 +1,8 @@
 import { AVATARS, avatarURL, mascotURL, pushupURL } from "./sprites.js";
 import { DAYS, GOAL, JOKER_MOVES, today, summary, badge } from "./rules.js";
-import { connect, demoDay } from "./store.js";
+import { connect, demo, demoDay, goToDemoDay, restartDemo } from "./store.js";
 import { soundOn, setSound, click, push, win } from "./sound.js";
+import { drawLettering } from "./lettering.js";
 
 const $ = id => document.getElementById(id);
 const pick = list => list[Math.floor(Math.random() * list.length)];
@@ -23,7 +24,7 @@ const LINES = {
 const LOOKS = { hello: ["flex", "happy"], before: ["hips", "happy"], todo: ["hips", "happy"], missed: ["hips", "sad"], less: ["hips", "happy"], done: ["flex", "happy"], joker: ["flex", "happy"], goal: ["cheer", "proud"], after: ["cheer", "proud"] };
 
 // Which player this browser is. Anyone can tap an existing profile, so a new phone is no problem.
-const ME = demoDay ? "31x31-me-demo" : "31x31-me";
+const ME = demo ? "31x31-me-demo" : "31x31-me";
 let meId = null;
 try { meId = localStorage.getItem(ME); } catch (e) {}
 function setMe(id) {
@@ -31,7 +32,7 @@ function setMe(id) {
   try { if (id) localStorage.setItem(ME, id); else localStorage.removeItem(ME); } catch (e) {}
 }
 
-let store, players = {}, summaries = {}, day = today(), start = 6, reps = 0, shownTarget = null, busy = false, lastMood = "";
+let store, players = {}, summaries = {}, day = demo ? demoDay() : today(), start = 6, reps = 0, shownTarget = null, busy = false, lastMood = "";
 
 function coach(mood) {
   $("mascot").className = "";
@@ -178,8 +179,7 @@ async function save(changes, id = meId) {
   catch (e) { notice("that didn't save. check your connection and try again."); return false; }
 }
 
-const demoNote = "demo mode: the other players are fake, and scores are saved only in this browser.";
-function notice(text) { text ||= store?.demo ? demoNote : ""; $("notice").textContent = text; $("notice").hidden = !text; }
+function notice(text) { $("notice").textContent = text; $("notice").hidden = !text; }
 
 // The coach does the push-ups with you, then flexes. With a joker, he holds a plank.
 async function celebrate(count) {
@@ -259,14 +259,27 @@ $("copy").onclick = async () => {
 // Keep only well-formed players, so one bad entry can't break the page for everyone.
 const clean = all => Object.fromEntries(Object.entries(all).filter(([, p]) => p && typeof p.name === "string" && p.start > 0));
 
+function goToDay(next) { day = next; lastMood = ""; shownTarget = null; render(); }
+
+function showDemoDay() {
+  $("demo").hidden = false;
+  $("demo-day").textContent = day < 1 ? "demo: december 31" : day > DAYS ? "demo: february 1" : "demo: january " + day;
+  $("next-day").disabled = day > DAYS;
+}
+$("next-day").onclick = () => {
+  if (busy || day > DAYS) return;
+  click(); goToDemoDay(day + 1); goToDay(day + 1); showDemoDay();
+};
+$("restart").onclick = restartDemo;
+
 async function begin() {
   try { store = await connect(); }
   catch (e) { coach("missed"); $("speech").textContent = "i can't reach the scoreboard. reload the page?"; return; }
-  const asked = demoDay;
-  if (asked) day = Number(asked);
   notice("");
+  if (demo) showDemoDay();
   store.watch(all => { players = clean(all); render(); }, () => notice("lost contact with the scoreboard. reload the page."));
   // If the page stays open past midnight, move on to the new day.
-  if (!asked) setInterval(() => { if (!busy && today() !== day) { day = today(); lastMood = ""; shownTarget = null; render(); } }, 30000);
+  if (!demo) setInterval(() => { if (!busy && today() !== day) goToDay(today()); }, 30000);
 }
+drawLettering($("lettering"));
 begin();

@@ -40,7 +40,7 @@ h2 { margin: 0 0 .6rem; font-size: 1.8rem; font-weight: 400; line-height: 1.2; }
 .arena::before { content: ""; position: absolute; bottom: 110px; width: 210px; height: 20px; border-radius: 50%; background: #3b2a4a33; }
 #mascot { position: relative; width: 300px; height: 315px; transform-origin: bottom; animation: breathe 2.2s ease-in-out infinite; }
 #mascot.pushup { height: 157px; animation: none; }
-.signature { position: absolute; bottom: 10px; left: 50%; width: min(370px, 92%); translate: -50% 0; font: 74px Lobster, cursive; overflow: visible; }
+.signature { position: absolute; bottom: 2px; left: 50%; width: min(370px, 92%); height: auto; transform: translateX(-50%); }
 @keyframes breathe { 50% { transform: scale(1.012, 1.02); } }
 .arena:has(.pushup)::before { width: 290px; }
 
@@ -145,3 +145,12 @@ summary:focus-visible { outline: 4px solid #2b4fa8; outline-offset: 4px; }
   border: 5px solid transparent; box-shadow: 0 0 0 2px var(--ink);
   background: linear-gradient(var(--bg), var(--bg)) padding-box, linear-gradient(135deg, var(--metal)) border-box;
 }
+
+/* demo controls: stay in reach while scrolling */
+#demo { position: sticky; top: 8px; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .9rem; }
+#demo[hidden] { display: none; }
+#demo b { font: 400 1.25rem/1.2 var(--title); }
+#demo .small { background: #fff; }
+#demo .plain { margin: 0; }
+#demo span { font-size: 1rem; }
+@media (max-width: 600px) { #demo span { display: none; } #demo { padding: .4rem .7rem; column-gap: .6rem; } #demo b { font-size: 1.05rem; } #demo .small { padding-inline: .7rem; } }
