@@ -117,24 +117,24 @@ function cyclist() {
   return g.outline();
 }
 
-// Short dark hair, thick eyebrows, glasses, reddish beard, and a long nose.
+// Short dark hair, thick eyebrows, googly glasses, square reddish beard, and a long nose.
 function longNose() {
-  const g = new Grid(32, 32), hair = "#4b3426", beard = "#a35a34";
+  const g = new Grid(32, 32), hair = "#4b3426", beard = "#a35a34", side = "#dd9f74";
   g.oval(16, 35, 13, 9, "#3b4557").poly([[11, 26], [21, 26], [18.5, 32], [13.5, 32]], "#8e2f42").poly([[13, 25.5], [19, 25.5], [17.5, 32], [14.5, 32]], WHITE);
   g.rect(13, 21, 6, 6, SKIN_D);
   g.both((m, d) => g.oval(m(8), 15.5, 1.6, 2.4, SKIN));
   g.oval(16, 14.5, 8, 10.3, SKIN);
-  g.oval(16, 14.5, 8, 10.3, beard, (x, y) => y > 12.5 && ((x - 16) / 6.7) ** 2 + ((y - 12.5) / 6.6) ** 2 > 1);
+  g.oval(16, 14.5, 8, 10.3, beard, (x, y) => y > 18.6 || Math.abs(x - 16) > 6.3 && y > 13.5);
   g.oval(16, 7.5, 8.4, 5.4, hair, (x, y) => y < 7.2 - Math.abs(x - 16) * .12 || Math.abs(x - 16) > 6.6);
-  g.both((m, d) => g.rect(d > 0 ? 7.8 : 22.2, 6, 2, 3.5, hair).rect(d > 0 ? 7.8 : 23, 9, 1.2, 4, hair));
+  g.both((m, d) => g.rect(d > 0 ? 7.8 : 22.8, 7, 1.4, 6, hair));
   // eyes, glasses, eyebrows
-  g.both(m => g.oval(m(12.2), 13.3, 3.3, 2.8, INK).oval(m(12.2), 13.3, 2.75, 2.25, "#fbdcc0").oval(m(12.4), 13.4, 1.05, 1.45, INK).oval(m(12.4) - .3, 12.9, .35, .4, WHITE));
+  g.both(m => g.oval(m(12.2), 13.3, 3.3, 2.8, INK).oval(m(12.2), 13.3, 2.7, 2.2, "#f3fbff").oval(m(12.4), 13.4, 1.1, 1.4, INK).oval(m(12.4) - .4, 12.8, .4, .45, WHITE));
   g.rect(15, 12.5, 2, .7, INK).rect(8, 12.5, 1.2, .7, INK).rect(22.8, 12.5, 1.2, .7, INK);
   g.line(9.6, 9.3, 14, 9, 1.1, "#38241a").line(21.3, 9.3, 16.9, 9, 1.1, "#38241a");
   // moustache and smile, then the nose on top
-  g.oval(16, 20.9, 4.6, 1.3, "#8c4827").oval(16, 21.4, 2.7, 1.3, "#d98074", (x, y) => y > 21.7);
-  g.poly([[15, 11.8], [17, 11.8], [18.3, 19], [13.7, 19]], "#efae82", 16.9).oval(16, 19, 2.35, 1.6, "#efae82");
-  g.rect(15.3, 12.8, .6, 5.6, "#ffe0c4").line(13.4, 17.6, 13.4, 19, .4, "#c07c50").line(18.2, 17.6, 18.2, 19, .4, "#c07c50").oval(15, 20, .5, .35, "#8f5030").oval(17, 20, .5, .35, "#8f5030");
+  g.oval(16, 20, 4.6, 1.5, "#8c4827").oval(16, 21, 2.9, 1.5, "#8d3b32", (x, y) => y > 21).rect(14, 21, 4, .5, WHITE);
+  g.poly([[15.2, 12.2], [16.8, 12.2], [18.1, 18.6], [13.9, 18.6]], "#f0b48a", 16.8).oval(16, 18.6, 2.1, 1.5, "#f0b48a");
+  g.rect(15.4, 13, .5, 5, "#ffdcbc").line(17.3, 13.5, 18, 18, .4, side).oval(15, 19.5, .5, .35, "#8f5030").oval(17, 19.5, .5, .35, "#8f5030");
   return g.outline();
 }
 
