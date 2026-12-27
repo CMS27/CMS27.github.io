@@ -1,4 +1,5 @@
 # Everything on the teaching page. Only the title is required.
+# Links take an optional icon: paper (the default), pen, data, web, slides, code.
 
 - section: bocconi university
   courses:
@@ -10,14 +11,14 @@
         - Teaching Innovation Award (2023)
         - "Course Performance Index: 9.63 and 9.40 (2025); 9.92 and 9.74 (2026)"
       links:
-        - {name: master's website, url: "https://www.unibocconi.eu/wps/wcm/connect/bocconi/sitopubblico_en/navigation+tree/home/programs/master+of+science/data+science+and+business+analytics/"}
-        - {name: data pc lab, url: "https://www.dropbox.com/s/jpx7eqcvriecd8o/Data_PCLab1_Stock.csv?dl=0"}
+        - {name: master's website, icon: web, url: "https://www.unibocconi.eu/wps/wcm/connect/bocconi/sitopubblico_en/navigation+tree/home/programs/master+of+science/data+science+and+business+analytics/"}
+        - {name: data pc lab, icon: data, url: "https://www.dropbox.com/s/jpx7eqcvriecd8o/Data_PCLab1_Stock.csv?dl=0"}
 
     - title: Financial Markets and Institutions
       years: since 2022
       role: lecturer
       links:
-        - {name: course page, url: "https://didattica.unibocconi.it/ts/tsn_anteprima.php?cod_ins=30006&anno=2022&IdPag=6621#classe32"}
+        - {name: course page, icon: web, url: "https://didattica.unibocconi.it/ts/tsn_anteprima.php?cod_ins=30006&anno=2022&IdPag=6621#classe32"}
 
 - section: sciencespo, paris
   courses:
@@ -26,17 +27,17 @@
       role: lecturer
       place: Master in Economics (2nd year)
       links:
-        - {name: course website, url: "https://scpo-compecon.github.io/CoursePack/"}
-        - {name: notebooks, url: "https://github.com/CMS27/CoursePack"}
+        - {name: course website, icon: web, url: "https://scpo-compecon.github.io/CoursePack/"}
+        - {name: notebooks, icon: code, url: "https://github.com/CMS27/CoursePack"}
 
     - title: Introduction to Programming
       years: 2019 – 2021
       role: lecturer
       place: Master in Economics (1st year)
       links:
-        - {name: slides, url: "https://github.com/CMS27/IP2019/tree/master/Lectures"}
-        - {name: data r, url: "https://github.com/CMS27/IP2019/tree/master/R/r-novice-inflammation-data/data"}
-        - {name: data shell, url: "http://swcarpentry.github.io/shell-novice/data/data-shell.zip"}
+        - {name: slides, icon: slides, url: "https://github.com/CMS27/IP2019/tree/master/Lectures"}
+        - {name: data r, icon: data, url: "https://github.com/CMS27/IP2019/tree/master/R/r-novice-inflammation-data/data"}
+        - {name: data shell, icon: data, url: "http://swcarpentry.github.io/shell-novice/data/data-shell.zip"}
         - {name: syllabus, url: "https://www.sciencespo.fr/ecole-doctorale/sites/sciencespo.fr.ecole-doctorale/files/Programming_Course_C-Mazet.pdf"}
         # Hidden for now:
         # - {name: shell solutions, url: "https://github.com/CMS27/IP2019/blob/master/data-shell/hidden_sol/solutions_ex_UNIX_shell.sh"}

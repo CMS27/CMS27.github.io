@@ -16,14 +16,14 @@ layout: default
     <p class="venue"><cite>{{ paper.journal }}</cite>{% if paper.details %}, {{ paper.details }}{% endif %}</p>
     {% endif %}
     {% for award in paper.awards %}
-    <p class="award">{{ award }}</p>
+    <p class="award">{% include icon.html name="award" %}{{ award }}</p>
     {% endfor %}
     {% if paper.abstract or paper.links %}
     {% capture id %}abstract-{{ group.section | slugify }}-{{ forloop.index }}{% endcapture %}
     <p class="links">
-      {% if paper.abstract %}<button class="abstract-toggle" type="button" aria-expanded="false" aria-controls="{{ id }}">abstract</button>{% endif %}
+      {% if paper.abstract %}<button class="abstract-toggle" type="button" aria-expanded="false" aria-controls="{{ id }}">{% include icon.html name="chevron" %}abstract</button>{% endif %}
       {% for link in paper.links %}
-      <a href="{{ link.url | escape }}">{{ link.name }}</a>
+      <a href="{{ link.url | escape }}">{% include icon.html name=link.icon %}{{ link.name }}</a>
       {% endfor %}
     </p>
     {% endif %}

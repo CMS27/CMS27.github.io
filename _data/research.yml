@@ -1,6 +1,7 @@
 # Everything on the research page. Each paper can have:
 #   title, with (co-authors), journal, details, awards, abstract, note, links
 # Only the title is required. Co-author web pages are in _data/coauthors.yml.
+# Links take an optional icon: paper (the default), pen, data, web, slides, code.
 
 - section: publications
   papers:
@@ -13,7 +14,7 @@
       links:
         - {name: CEPR working paper, url: "https://cepr.org/active/publications/discussion_papers/dp.php?dpno=13847"}
         - {name: BdF working paper, url: "https://publications.banque-france.fr/en/technology-induced-trade-shocks-evidence-broadband-expansion-france"}
-        - {name: blog post, url: "https://blocnotesdeleco.banque-france.fr/en/blog-entry/broadband-internet-changes-geography-international-trade"}
+        - {name: blog post, icon: pen, url: "https://blocnotesdeleco.banque-france.fr/en/blog-entry/broadband-internet-changes-geography-international-trade"}
 
     - title: "Who Benefits from State Corporate Tax Cuts? A Local Labor Markets Approach with Heterogeneous Firms: Comment"
       with: [Clément Malgouyres, Thierry Mayer]
@@ -111,7 +112,7 @@
         We exploit a new dataset of consolidated balance sheets for some 1,850 private French corporate groups, in order to investigate the relationship between corporate investment and the cost of capital. We notably construct firm-level measures of the weighted average cost of capital (WACC) that account for industry-specific values of the cost of equity and reflect the actual capital structure of firms. We find that a high WACC drags down investment: a one SD increase in the real WACC (+2 pp) is associated on average with a reduction by 0.65 pp in the investment rate.
       links:
         - {name: BdF working paper, url: "https://publications.banque-france.fr/sites/default/files/medias/documents/wp710.pdf"}
-        - {name: dataset, url: "https://github.com/CMS27/Wacc"}
+        - {name: dataset, icon: data, url: "https://github.com/CMS27/Wacc"}
 
     - title: "Political Uncertainty, Risk of Frexit and European Sovereign Spreads"
       with: [Clément Malgouyres]
@@ -121,4 +122,4 @@
         Using data from a prediction market (crowd-based forecasts), we build a daily measure capturing the risk of Frexit related to the 2017 French presidential elections. We study how unexpected changes in this new measure of political uncertainty in France affect European sovereign spreads vis-à-vis Germany. We show that our uncertainty proxy drives not only the French sovereign spread but also the spreads of those EU countries deemed the most vulnerable to the risk of desegregation of the Euro Zone. These results suggest that specific political uncertainty affects short-term investors expectations and may outweigh other economic determinants of sovereign spreads shortly prior to high stake elections
       links:
         - {name: paper, url: "https://www.tandfonline.com/doi/abs/10.1080/13504851.2017.1391991"}
-        - {name: blog post, url: "https://blog.hypermind.com/2018/03/09/political-uncertainty-risk-of-frexit-and-european-sovereign-spreads/"}
+        - {name: blog post, icon: pen, url: "https://blog.hypermind.com/2018/03/09/political-uncertainty-risk-of-frexit-and-european-sovereign-spreads/"}

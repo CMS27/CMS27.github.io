@@ -11,12 +11,12 @@ layout: default
     <p class="meta">{{ course.years }}{% if course.role %} · {{ course.role }}{% endif %}{% if course.professor %} · with prof. <a href="{{ course.professor.url | escape }}">{{ course.professor.name }}</a>{% endif %}</p>
     {% if course.place %}<p class="meta">{{ course.place }}</p>{% endif %}
     {% for award in course.awards %}
-    <p class="award">{{ award }}</p>
+    <p class="award">{% include icon.html name="award" %}{{ award }}</p>
     {% endfor %}
     {% if course.links %}
     <p class="links">
       {% for link in course.links %}
-      <a href="{{ link.url | escape }}">{{ link.name }}</a>
+      <a href="{{ link.url | escape }}">{% include icon.html name=link.icon %}{{ link.name }}</a>
       {% endfor %}
     </p>
     {% endif %}
