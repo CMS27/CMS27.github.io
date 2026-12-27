@@ -100,10 +100,9 @@ function person(o) {
     g.oval(x + 3, 14.3, 3.6, 3.4, INK).oval(x + 3, 14.3, 2.9, 2.7, "#e4f7ff").oval(x + 3, 14.5, 1.1, 1.4, INK).oval(x + 2.5, 13.9, .4, .45, WHITE);
   }
   if (o.glasses) g.rect(15, 13.5, 2, .8, INK);
-  if (o.nose === "big") g.oval(16, 14, 2, 4, "#eda981").oval(13.3, 17.6, 1.9, 1.7, "#e59a70").oval(18.7, 17.6, 1.9, 1.7, "#e59a70").oval(16, 16.8, 3.4, 3, "#f0ac84").oval(14.2, 18.9, .8, .5, "#8f5030").oval(17.8, 18.9, .8, .5, "#8f5030");
-  else g.oval(16, 17, 1.3, .9, o.lightBeard ? "#e3a075" : dark);
+  g.oval(16, 17, 1.3, .9, o.lightBeard ? "#e3a075" : dark);
   if (o.mouth === "grin") g.rect(11, 18, 10, 4, INK).rect(12, 19, 8, 2, WHITE).rect(11, 18, 1, 1, skin).rect(20, 18, 1, 1, skin);
-  else g.oval(16, o.nose === "big" ? 20.6 : 19.8, 3, 1.8, "#8d3b32", (x, y) => y > (o.nose === "big" ? 20.8 : 20));
+  else g.oval(16, 19.8, 3, 1.8, "#8d3b32", (x, y) => y > 20);
   if (o.extra) o.extra(g);
   return g.outline();
 }
@@ -118,6 +117,43 @@ function cyclist() {
   return g.outline();
 }
 
+// Short dark hair, thick eyebrows, glasses, reddish beard, and a long nose.
+function longNose() {
+  const g = new Grid(32, 32), hair = "#4b3426", beard = "#a35a34";
+  g.oval(16, 35, 13, 9, "#3b4557").poly([[11, 26], [21, 26], [18.5, 32], [13.5, 32]], "#8e2f42").poly([[13, 25.5], [19, 25.5], [17.5, 32], [14.5, 32]], WHITE);
+  g.rect(13, 21, 6, 6, SKIN_D);
+  g.both((m, d) => g.oval(m(8), 15.5, 1.6, 2.4, SKIN));
+  g.oval(16, 14.5, 8, 10.3, SKIN);
+  g.oval(16, 14.5, 8, 10.3, beard, (x, y) => y > 12.5 && ((x - 16) / 6.7) ** 2 + ((y - 12.5) / 6.6) ** 2 > 1);
+  g.oval(16, 7.5, 8.4, 5.4, hair, (x, y) => y < 7.2 - Math.abs(x - 16) * .12 || Math.abs(x - 16) > 6.6);
+  g.both((m, d) => g.rect(d > 0 ? 7.8 : 22.2, 6, 2, 3.5, hair).rect(d > 0 ? 7.8 : 23, 9, 1.2, 4, hair));
+  // eyes, glasses, eyebrows
+  g.both(m => g.oval(m(12.2), 13.3, 3.3, 2.8, INK).oval(m(12.2), 13.3, 2.75, 2.25, "#fbdcc0").oval(m(12.4), 13.4, 1.05, 1.45, INK).oval(m(12.4) - .3, 12.9, .35, .4, WHITE));
+  g.rect(15, 12.5, 2, .7, INK).rect(8, 12.5, 1.2, .7, INK).rect(22.8, 12.5, 1.2, .7, INK);
+  g.line(9.6, 9.3, 14, 9, 1.1, "#38241a").line(21.3, 9.3, 16.9, 9, 1.1, "#38241a");
+  // moustache and smile, then the nose on top
+  g.oval(16, 20.9, 4.6, 1.3, "#8c4827").oval(16, 21.4, 2.7, 1.3, "#d98074", (x, y) => y > 21.7);
+  g.poly([[15, 11.8], [17, 11.8], [18.3, 19], [13.7, 19]], "#efae82", 16.9).oval(16, 19, 2.35, 1.6, "#efae82");
+  g.rect(15.3, 12.8, .6, 5.6, "#ffe0c4").line(13.4, 17.6, 13.4, 19, .4, "#c07c50").line(18.2, 17.6, 18.2, 19, .4, "#c07c50").oval(15, 20, .5, .35, "#8f5030").oval(17, 20, .5, .35, "#8f5030");
+  return g.outline();
+}
+
+// Blue and gold cap with "GSW" on the front, semi-long hair tucked behind the ears.
+function capFan() {
+  const g = new Grid(32, 32), hair = "#4a2c1c";
+  g.oval(16, 34, 12, 9, WHITE);
+  g.both((m, d) => g.poly([[m(12), 9], [m(5.8), 9], [m(5), 16], [m(5), 22], [m(6.2), 23.6], [m(9), 23.2], [m(12), 21]], hair).line(d > 0 ? 6.6 : 24.9, 18.5, d > 0 ? 6.4 : 25.1, 22, .5, "#6d4530"));
+  g.rect(13, 21, 6, 5, SKIN_D);
+  g.oval(16, 14.5, 7.5, 9.3, SKIN);
+  g.both((m, d) => g.oval(m(8), 15.4, 1.7, 2.5, SKIN).oval(m(8), 15.5, .7, 1.3, SKIN_D).line(d > 0 ? 8.7 : 22.2, 10, d > 0 ? 7 : 23.9, 12.6, 1.1, hair));
+  g.oval(13, 14.5, 1.3, 1.8, INK).oval(19, 14.5, 1.3, 1.8, INK).oval(12.6, 13.8, .45, .5, WHITE).oval(18.6, 13.8, .45, .5, WHITE);
+  g.oval(16, 17, 1.3, .9, SKIN_D).oval(16, 19.8, 3, 1.8, "#8d3b32", (x, y) => y > 20);
+  g.oval(16, 8.6, 9.6, 8, "#1d428a", (x, y) => y < 9).rect(5.5, 8.6, 21, 2.2, "#ffc72c");
+  const letters = [".###..###.#...#", "#....#....#...#", "#.##..##..#.#.#", "#..#....#.#.#.#", ".###.###...#.#."];
+  letters.forEach((row, j) => [...row].forEach((c, i) => { if (c === "#") g.rect(10.5 + i * .75, 3.75 + j * .75, .75, .75, "#ffc72c"); }));
+  return g.outline();
+}
+
 const HAIR = "#8a5733", STUBBLE = "#dca079";
 const creature = fn => { const g = new Grid(32, 32); fn(g); return g.outline(); };
 
@@ -125,10 +161,9 @@ export const AVATARS = {
   clem: { bg: "#7ed3a5", art: () => person({ long: true, hair: HAIR, beard: STUBBLE, lightBeard: true, brows: "#54301a", shirt: "#26304f",
     extra: g => g.rect(13, 25, 6, 2, WHITE).rect(15, 26, 2, 6, "#1f7a4d") }) },
   specs: { bg: "#ffd35c", art: () => person({ chubby: true, glasses: true, shirt: "#5b6ee1", extra: g => g.rect(12, 6, 3, 1, "#ffe6cf") }) },
-  cap: { bg: "#ff9d5c", art: () => person({ long: true, hair: "#4a2c1c", shirt: "#ffffff",
-    extra: g => { g.oval(16, 8, 9.5, 7, "#1d428a", (x, y) => y < 9); g.rect(6, 9, 20, 2, "#ffc72c").rect(14, 3, 4, 4, "#ffc72c").rect(15, 4, 2, 2, "#1d428a"); } }) },
+  cap: { bg: "#ff9d5c", art: capFan },
   bike: { bg: "#8fd8ff", art: cyclist },
-  nose: { bg: "#c7a6ff", art: () => person({ short: true, hair: "#6b4226", nose: "big", brows: "#4a2c18", shirt: "#3f9b57" }) },
+  nose: { bg: "#c7a6ff", art: longNose },
   robot: { bg: "#ff8fa3", art: () => creature(g => g.rect(15, 2, 2, 4, "#8a97a8").rect(14, 1, 4, 2, "#e8443a").rect(7, 6, 18, 16, "#b9c6d6").rect(10, 10, 4, 4, "#39e0ff").rect(18, 10, 4, 4, "#39e0ff").rect(10, 17, 12, 3, INK).rect(12, 17, 1, 3, WHITE).rect(15, 17, 1, 3, WHITE).rect(18, 17, 1, 3, WHITE).rect(5, 11, 2, 6, "#8a97a8").rect(25, 11, 2, 6, "#8a97a8").rect(13, 22, 6, 3, "#8a97a8").rect(6, 25, 20, 7, "#8a97a8")) },
   cat: { bg: "#a5e3a0", art: () => creature(g => { g.oval(16, 33, 11, 9, "#f08a2c").both((m, d) => g.line(m(d > 0 ? 7 : 9), 4, m(d > 0 ? 9 : 11), 9, 4, "#f08a2c")); g.oval(16, 15, 10.5, 9, "#f08a2c").rect(15, 6, 2, 5, "#b85a10").rect(10, 12, 3, 4, "#caff5c").rect(19, 12, 3, 4, "#caff5c").rect(11, 12, 1, 4, INK).rect(20, 12, 1, 4, INK).oval(16, 20, 5, 3, "#ffe2c2").rect(15, 17, 2, 2, "#e8443a").rect(13, 21, 6, 1, INK); }) },
   alien: { bg: "#594a9c", art: () => creature(g => g.oval(16, 34, 9, 9, "#c0c6d4").rect(14, 21, 4, 5, "#57b83f").oval(16, 13, 10, 11, "#7bdc5a").oval(11.500, 14, 3, 4, INK).oval(20.500, 14, 3, 4, INK).rect(10, 12, 1, 2, WHITE).rect(19, 12, 1, 2, WHITE).rect(14, 20, 4, 1, "#2f6b20")) },
