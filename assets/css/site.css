@@ -87,10 +87,10 @@ h1 + section h2 { margin-top: 0; }
 .entry h3 { margin: 0 0 .25rem; font-size: 1.0625rem; font-weight: 650; }
 .entry p { margin: 0 0 .2rem; }
 .meta, .venue, .award { font-size: .95rem; }
-.meta { color: var(--muted); }
+.meta, .venue { color: var(--muted); }
 .award { display: flex; gap: .45rem; }
 .award .icon { margin-top: .25em; color: var(--mark); }
-.venue cite { font-weight: 600; }
+.venue cite { font-weight: 700; text-decoration: underline; text-underline-offset: .15em; }
 .links { display: flex; flex-wrap: wrap; gap: .5rem; }
 .entry .links { margin-top: .6rem; }
 .links a, .links button {
