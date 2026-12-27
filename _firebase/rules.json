@@ -1,0 +1,19 @@
+{
+  "rules": {
+    "players": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.hasChildren(['name', 'avatar', 'start', 'joined'])",
+        "name": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 12" },
+        "avatar": { ".validate": "newData.isString() && newData.val().length <= 12" },
+        "start": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 200" },
+        "joined": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 31" },
+        "log": {
+          "$day": { ".validate": "$day.matches(/^d([1-9]|[12][0-9]|3[01])$/) && newData.isNumber() && newData.val() >= 1 && newData.val() <= 500" }
+        },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}

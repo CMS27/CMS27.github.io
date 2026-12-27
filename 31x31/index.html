@@ -1,0 +1,74 @@
+---
+layout: null
+sitemap: false
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>31 x 31</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Pixelify+Sans:wght@400..700&display=swap">
+  <link rel="stylesheet" href="game.css">
+  <script type="module" src="game.js"></script>
+</head>
+<body>
+  <header>
+    <h1><span>31</span><i>x</i><span>31</span></h1>
+    <p>31 days. 31 push-ups. no excuses.</p>
+  </header>
+
+  <main>
+    <p id="notice" class="notice" role="status" hidden></p>
+
+    <section class="stage" aria-label="today">
+      <div class="coach">
+        <p class="bubble" id="speech" aria-live="polite">loading...</p>
+        <img id="mascot" alt="The coach: a very muscular pixel Clément" width="240" height="252">
+      </div>
+
+      <form id="join" class="panel" hidden>
+        <h2>new player</h2>
+        <label for="name">name or pseudo</label>
+        <input id="name" maxlength="12" autocomplete="off" required placeholder="PLAYER 1">
+        <fieldset>
+          <legend>pick your fighter</legend>
+          <div id="gallery"></div>
+        </fieldset>
+        <div class="stepper-label" id="start-label">push-ups you can do in a row, without going too hard</div>
+        <div class="stepper" role="group" aria-labelledby="start-label">
+          <button type="button" id="start-less" aria-label="fewer">-</button>
+          <output id="start">6</output>
+          <button type="button" id="start-more" aria-label="more">+</button>
+        </div>
+        <button class="big" type="submit">start</button>
+      </form>
+
+      <div id="today" class="panel" hidden>
+        <h2 id="day-title"></h2>
+        <p id="day-text"></p>
+        <div class="stepper" id="reps-box" role="group" aria-label="push-ups done today">
+          <button type="button" id="reps-less" aria-label="fewer">-</button>
+          <output id="reps"></output>
+          <button type="button" id="reps-more" aria-label="more">+</button>
+        </div>
+        <button class="big" type="button" id="done">i did it!</button>
+        <button class="small" type="button" id="undo">oops, undo</button>
+        <dl id="stats"></dl>
+      </div>
+    </section>
+
+    <section class="panel board" aria-label="calendar">
+      <div class="board-head">
+        <h2>january</h2>
+        <button class="small" type="button" id="copy">copy for the group chat</button>
+      </div>
+      <p class="legend"><span class="box done">✓</span> done <span class="box missed">✗</span> skipped <span class="box now">?</span> today</p>
+      <div id="players"></div>
+    </section>
+  </main>
+</body>
+</html>

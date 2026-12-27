@@ -20,3 +20,4 @@ exclude:
   - CONTRIBUTING.md
   - LICENSE.md
   - README.md
+  - _firebase
