@@ -1,5 +1,6 @@
 # Site settings. Page content lives in the .md files and in _data/.
 title: Clément Mazet-Sonilhac
+tagline: Bocconi University   # shown after your name in the home page tab
 email: clement.mazetsonilhac@unibocconi.it
 description: >-
   Assistant professor at Bocconi University. Research on technological change,
