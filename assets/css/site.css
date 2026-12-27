@@ -62,6 +62,8 @@ p { margin: 0 0 1rem; }
 }
 .theme-toggle { align-self: center; display: flex; padding: .5rem; margin-right: -.5rem; border: 0; background: none; color: var(--muted); cursor: pointer; }
 .theme-toggle:hover { color: var(--text); }
+/* read by screen readers and search engines, not shown */
+.visually-hidden { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .skip { position: absolute; left: -999px; }
 .skip:focus { left: 1rem; top: .5rem; }
 
