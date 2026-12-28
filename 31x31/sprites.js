@@ -82,12 +82,12 @@ class Grid {
 const SKIN = "#f5c39a", SKIN_D = "#d99a6c", WHITE = "#fff";
 
 function person(o) {
-  const g = new Grid(32, 32), skin = o.skin || SKIN, dark = o.skinD || SKIN_D, rx = o.chubby ? 9.5 : 7.5;
-  g.oval(16, 34, o.chubby ? 15 : 12, 9, o.shirt || "#e8443a");
+  const g = new Grid(32, 32), skin = o.skin || SKIN, dark = o.skinD || SKIN_D, rx = o.chubby ? 9 : 7.5;
+  g.oval(16, 34, o.chubby ? 14.2 : 12, 9, o.shirt || "#e8443a");
   if (o.long) g.rect(7, 8, 18, 19, o.hair);
   g.rect(13, 21, 6, 5, dark);
   g.oval(16, 14.5, rx, 9, skin);
-  if (o.chubby) g.oval(16, 18, 10, 6.5, skin).rect(13, 25, 6, 1, dark);
+  if (o.chubby) g.oval(16, 17.8, 9.3, 6.3, skin).rect(13, 25, 6, 1, dark);
   if (!o.long) g.both((m, d) => g.rect(d > 0 ? 16 - Math.round(rx) - 1 : 15 + Math.round(rx), 14, 2, 4, skin));
   if (o.beard) g.oval(16, 14.5, rx, 9, o.beard, o.lightBeard ? (x, y) => y > 22.2 - (x - 16) ** 2 * .13 : (x, y) => y > 18.4);
   if (o.short) g.oval(16, 9, rx + .5, 6, o.hair, (x, y) => y < 9 || ((x < 10 || x > 21) && y < 13)).rect(11, 3, 9, 2, o.hair);
