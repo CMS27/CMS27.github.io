@@ -211,10 +211,18 @@ function curls() {
 
 // The basketball guests. x, y is the middle of the face.
 const STARS = {
-  wemby: { tall: 112, wide: 9.5, skin: "#946447", dark: "#744930", face: 6.6, shirt: "#24242c", trim: "#dfe3ea", number: "1", ball: true },
-  curry: { tall: 80, wide: 10.5, skin: "#cf9b70", dark: "#ad774d", face: 7, shirt: "#1d428a", trim: "#ffc72c", number: "30", ball: true },
+  wemby: { tall: 112, wide: 9.5, skin: "#bb8660", dark: "#9a6a48", face: 6.6, shirt: "#24242c", trim: "#dfe3ea", number: "1", ball: true },
+  curry: { tall: 80, wide: 10.5, skin: "#e3b58d", dark: "#c4926a", face: 7, shirt: "#1d428a", trim: "#ffc72c", number: "30", ball: true },
   lebron: { tall: 90, wide: 14, skin: "#8d5b3d", dark: "#6c422a", face: 7.6, shirt: "#fdb927", trim: "#552583", number: "23", ball: true },
 };
+// A plain neck with the chin's shadow on it, ending in a round collar.
+function starNeck(g, x, y, half, o) {
+  g.fill(x - half - 1.4, y, x + half + 1.4, y + 9, (a, b) => {
+    const side = Math.abs(a - x), low = b - y - 6;
+    if (low > 0 ? (side / (half + 1.4)) ** 2 + (low / 2.4) ** 2 > 1 : side > half) return null;
+    return b < y + 3.4 - side * side * .08 ? o.dark : o.skin;
+  });
+}
 function starHead(g, x, y, id) {
   const o = STARS[id], hair = "#1f1614", rx = o.face, L = (a, b, c, d, t, k) => g.line(x + a - t / 2, y + b - t / 2, x + c - t / 2, y + d - t / 2, t, k);
   g.oval(x - rx, y + 1, 1.4, 2.1, o.skin).oval(x + rx, y + 1, 1.4, 2.1, o.skin).oval(x, y, rx, 9, o.skin);
@@ -240,7 +248,8 @@ function jerseyNumber(g, x, y, size, o) {
 }
 function lebronFace() {
   const g = new Grid(32, 32), o = STARS.lebron;
-  g.oval(16, 35, 14, 10, o.skin).poly([[8, 25], [24, 25], [25, 32], [7, 32]], o.shirt).rect(12.4, 20, 7.2, 6.4, o.dark).oval(16, 25.6, 4.2, 2, o.skin);
+  g.oval(16, 35, 14, 10, o.skin).poly([[8, 25], [24, 25], [25, 32], [7, 32]], o.shirt);
+  starNeck(g, 16, 19.4, 3.8, o);
   jerseyNumber(g, 16, 28.2, .75, o);
   starHead(g, 16, 13, "lebron");
   return g.outline();
@@ -259,8 +268,8 @@ export function starURL(id) {
     const arm = o.wide * .42;
     g.line(x - w - arm / 2, 27, x - w - 5 - arm / 2, 37, arm + 1, o.skin).line(x - w - 5 - arm / 2, 37, x - w - 6 - arm / 2, 20, arm, o.skin).oval(x - w - 6, 18.5, 3, 3.2, o.skin);
     g.line(x + w - arm / 2, 27, x + w + 4 - arm / 2, 27 + (hip - 27) * .6, arm + 1, o.skin).line(x + w + 4 - arm / 2, 27 + (hip - 27) * .6, x + w + 1 - arm / 2, hip, arm, o.skin);
-    g.poly([[x - w, 26], [x + w, 26], [x + w * .86, hip], [x - w * .86, hip]], o.shirt, x + w * .6).oval(x - w + 1, 28, 2.6, 2.6, o.skin).oval(x + w - 1, 28, 2.6, 2.6, o.skin).rect(x - w * .86, hip - 1.4, w * 1.72, 1.4, o.trim);
-    g.rect(x - 3.6, 19, 7.2, 7, o.dark).oval(x, 26, 4.6, 2.4, o.skin);
+    g.poly([[x - w, 26], [x + w, 26], [x + w * .86, hip], [x - w * .86, hip]], o.shirt, x + w * .6).oval(x - w + .4, 27.6, 2.1, 2.1, o.skin).oval(x + w - .4, 27.6, 2.1, 2.1, o.skin).rect(x - w * .86, hip - 1.4, w * 1.72, 1.4, o.trim);
+    starNeck(g, x, 20, id === "lebron" ? 4 : 3.2, o);
     jerseyNumber(g, x, 31, 1.4, o);
     const bx = x + w + 5, by = hip + 3;
     g.oval(bx, by, 5.6, 5.6, "#ef8a35").rect(bx - 5.4, by - .3, 10.8, .6, INK).rect(bx - .3, by - 5.4, .6, 10.8, INK);
