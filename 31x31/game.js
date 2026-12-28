@@ -1,5 +1,5 @@
-import { AVATARS, avatarURL, mascotURL, mascotWidth, pushupURL } from "./sprites.js";
-import { DAYS, GOAL, PLAN_B, PLAN_B_MAX, EXCUSES, today, summary, badge, coachBulk } from "./rules.js";
+import { AVATARS, avatarURL, mascotURL, mascotWidth, pushupURL, starURL, starSize } from "./sprites.js";
+import { DAYS, GOAL, PLAN_B, PLAN_B_MAX, EXCUSES, today, summary, badge, coachBulk, RIVAL, RIVAL_REPS, rival } from "./rules.js";
 import { connect, demo, demoDay, goToDemoDay, restartDemo } from "./store.js";
 import { soundOn, setSound, click, push, win } from "./sound.js";
 import { drawLettering } from "./lettering.js";
@@ -43,8 +43,12 @@ function setMe(id) {
 
 let store, players = {}, summaries = {}, day = demo ? demoDay() : today(), start = 6, reps = 0, shownTarget = null, busy = false, lastMood = "";
 
+// The real players, without the bot.
+const humans = () => Object.keys(players).filter(id => id !== RIVAL);
+const group = () => humans().map(id => summaries[id]);
+
 function coach(mood) {
-  const all = Object.values(summaries), bulk = coachBulk(all);
+  const all = group(), bulk = coachBulk(all);
   $("mascot").className = "";
   $("mascot").style.width = mascotWidth(bulk) + "px";
   $("mascot").src = mascotURL(...LOOKS[mood], bulk);
@@ -66,7 +70,7 @@ function render() {
 
 function renderJoin() {
   coach("hello");
-  const ids = Object.keys(players);
+  const ids = humans();
   $("returning").hidden = !ids.length;
   $("profiles").replaceChildren(...ids.map(id => {
     const button = el("button", "profile");
@@ -168,11 +172,12 @@ function renderBoard() {
       days.append(box);
     }
     row.append(who, days);
+    if (id === RIVAL) row.append(el("p", "excuse", `the benchmark: ${RIVAL_REPS} push-ups a day, every day, no joker, no plan b. beat him.`));
     if (p.joker <= day && sum.days[p.joker - 1]?.state === "joker") row.append(el("p", "excuse", `joker on day ${p.joker}: "${p.excuse}"`));
     return row;
   }));
-  if (!Object.keys(players).length) $("players").append(el("p", "", "no players yet. be the first."));
-  $("copy").hidden = day < 1 || !Object.keys(players).length;
+  if (!humans().length) $("players").append(el("p", "", "no other players yet. be the first."));
+  $("copy").hidden = day < 1 || !humans().length;
 }
 
 const PRIZES = [
@@ -223,13 +228,35 @@ async function celebrate(count) {
 
 async function clearDay(changes, count) {
   if (busy) return;
+  const before = badge(summaries[meId].best);
   busy = true; $("done").disabled = true;
   if (await save(changes)) { if (count !== null) await celebrate(count); lastMood = ""; }
   busy = false; $("done").disabled = false;
   render();
+  const won = summaries[meId] && badge(summaries[meId].best);
+  if (won && won !== before) congratulate(won, summaries[meId].best);
 }
 
-$("gallery").append(...Object.keys(AVATARS).map(id => {
+// A new streak badge: the coach and a guest come to say congrats.
+const GUESTS = {
+  bronze: ["wemby", "Victor Wembanyama", "he had to duck to fit in this window."],
+  silver: ["curry", "Steph Curry", "he saw your streak from half court."],
+  gold: ["lebron", "LeBron James", "the coach is now asking you for tips."],
+};
+function congratulate(won, streak) {
+  const [id, name, line] = GUESTS[won], bulk = coachBulk(group()), [wide, tall] = starSize(id);
+  const coachWide = mascotWidth(bulk) / 3.75, all = coachWide + wide, art = [el("img"), el("img")];
+  art[0].src = mascotURL("cheer", "proud", bulk); art[0].alt = "the coach, arms up"; art[0].style.width = coachWide / all * 100 + "%";
+  art[1].src = starURL(id); art[1].alt = `a cartoon ${name}`; art[1].style.width = wide / all * 100 + "%";
+  $("streak-art").replaceChildren(...art);
+  $("streak-art").style.maxWidth = Math.min(1, 100 / tall) * all * 2.6 + "px";
+  $("streak-title").textContent = `congrats! ${streak} days in a row`;
+  $("streak-text").textContent = `your avatar gets its ${won} border. the coach brought ${name}: ${line}`;
+  $("streak").showModal();
+  win(won === "gold");
+}
+
+$("gallery").append(...Object.keys(AVATARS).filter(id => !AVATARS[id].reserved).map(id => {
   const label = el("label"), input = el("input"), img = face(id);
   input.type = "radio"; input.name = "avatar"; input.value = id; input.required = true;
   img.alt = "avatar: " + id;
@@ -269,7 +296,7 @@ $("use-joker").onclick = () => { $("excuse").placeholder = pick(EXCUSES); $("jok
 $("use-planb").onclick = () => $("planb").showModal();
 $("get-diploma").onclick = async () => {
   const me = players[meId];
-  $("diploma-art").setAttribute("aria-label", await drawDiploma($("diploma-art"), me, summaries[meId], coachBulk(Object.values(summaries))));
+  $("diploma-art").setAttribute("aria-label", await drawDiploma($("diploma-art"), me, summaries[meId], coachBulk(group())));
   $("diploma").showModal();
   win(true);
 };
@@ -331,7 +358,7 @@ async function begin() {
   catch (e) { coach("missed"); $("speech").textContent = "i can't reach the scoreboard. reload the page?"; return; }
   notice("");
   if (demo) showDemoDay();
-  store.watch(all => { players = clean(all); render(); }, () => notice("lost contact with the scoreboard. reload the page."));
+  store.watch(all => { players = { ...clean(all), [RIVAL]: rival }; render(); }, () => notice("lost contact with the scoreboard. reload the page."));
   // If the page stays open past midnight, move on to the new day.
   if (!demo) setInterval(() => { if (!busy && today() !== day) goToDay(today()); }, 30000);
 }

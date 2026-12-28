@@ -72,6 +72,10 @@ button:disabled { opacity: .5; cursor: default; }
 .gold { margin-top: 1rem; background: linear-gradient(#ffe9a8 0 48%, #ffcf5c 52%); }
 .poke { display: inline-block; margin-top: .3rem; padding: .1rem .7rem; border: 2px solid var(--ink); border-radius: 9px; background: #ffe3ea; color: var(--ink); font: 400 .95rem/1.4 var(--title); text-decoration: none; }
 .excuse { grid-column: 1 / -1; margin: 0; font-size: 1rem; }
+#streak { text-align: center; }
+#streak-art { display: flex; align-items: flex-end; justify-content: center; margin: 0 auto 1rem; }
+#streak-art img { display: block; height: auto; min-width: 0; }
+#streak .tiny { margin: 1rem 0 0; font-size: .9rem; }
 #diploma { max-width: min(46rem, 96vw); }
 #diploma-art { display: block; width: 100%; height: auto; margin-bottom: 1rem; border-radius: 8px; }
 .whatsapp { display: block; border: 3px solid var(--ink); border-radius: 14px; background: linear-gradient(#a9efc0 0 48%, #86dfa5 52%); color: var(--ink); font-family: var(--title); text-align: center; text-decoration: none; }

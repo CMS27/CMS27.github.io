@@ -42,6 +42,11 @@ export function summary(player, day) {
   };
 }
 
+// The benchmark: a bot that does the same set every single day, with no joker and no plan B.
+// He only lives here, not on the scoreboard's server, and his push-ups don't feed the coach.
+export const RIVAL = "lebron", RIVAL_REPS = 15;
+export const rival = { name: "LEBRON BOT", avatar: "lebron", start: RIVAL_REPS, joined: 1, log: Object.fromEntries(Array.from({ length: DAYS }, (_, i) => ["d" + (i + 1), RIVAL_REPS])) };
+
 // How big the coach is, from 0 (ripped) to 1 (absurd), in 8 steps. He grows with the group's push-ups per player,
 // and reaches full size when that average hits 450, around January 27 for a player who started at 6.
 export const coachBulk = all => all.length ? Math.min(8, Math.floor(all.reduce((sum, s) => sum + s.total, 0) / all.length / 450 * 8)) / 8 : 0;
