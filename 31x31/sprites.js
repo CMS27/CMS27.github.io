@@ -41,6 +41,17 @@ class Grid {
       return ramp[light > .52 ? 0 : light > -.3 ? 1 : light > -.68 ? 2 : 3];
     });
   }
+  // The same ball, turned: for arms and legs that aren't straight up or flat.
+  tilt(cx, cy, rx, ry, degrees, c) {
+    c = full(c);
+    const a = degrees * Math.PI / 180, cos = Math.cos(a), sin = Math.sin(a), r = Math.max(rx, ry), ramp = [tint(c, .28), c, tint(c, -.12), tint(c, -.24)];
+    return this.fill(cx - r, cy - r, cx + r, cy + r, (x, y) => {
+      const u = ((x - cx) * cos + (y - cy) * sin) / rx, v = ((y - cy) * cos - (x - cx) * sin) / ry;
+      if (u * u + v * v > 1) return null;
+      const light = -((u * cos - v * sin) * .55 + (u * sin + v * cos) * .83);
+      return ramp[light > .52 ? 0 : light > -.3 ? 1 : light > -.68 ? 2 : 3];
+    });
+  }
   line(x0, y0, x1, y1, t, c) {
     c = full(c);
     const r = t / 2, ax = x0 + r, ay = y0 + r, bx = x1 + r - ax, by = y1 + r - ay, len = bx * bx + by * by || 1, dark = tint(c, -.15);
@@ -315,7 +326,8 @@ export function avatarURL(id, clown) {
   })();
 }
 
-// The mascot: enormous arms, very small legs. pose: "flex", "hips" or "cheer". mood: "happy", "sad" or "proud".
+// The mascot: enormous arms, very small legs. pose: one of POSES, "hips" or "cheer". mood: "happy", "sad" or "proud".
+export const POSES = ["flex", "egypt", "archer", "crab"];     // his bodybuilding poses, a new one each day
 // bulk goes from 0 (already ripped) to 1 (absurd): the upper body grows, the head and legs do not.
 export function mascotURL(pose, mood, bulk = 0) {
   return cache[pose + mood + bulk] ||= drawMascot(pose, mood, bulk).url();
@@ -324,7 +336,7 @@ const sideRoom = bulk => Math.ceil(bulk * 18);
 export const mascotWidth = bulk => (80 + 2 * sideRoom(bulk)) * 3.75;      // width on the page, in pixels
 
 function drawMascot(pose, mood, bulk) {
-  const g = new Grid(80, 84, sideRoom(bulk)), out = x => 40 - (40 - x) * (1 + .4 * bulk), fat = 1 + .65 * bulk, S = "#f6bf94", D = "#c98357", up = pose !== "hips", cheer = pose === "cheer";
+  const g = new Grid(80, 84, sideRoom(bulk)), out = x => 40 - (40 - x) * (1 + .4 * bulk), fat = 1 + .65 * bulk, S = "#f6bf94", D = "#c98357", cheer = pose === "cheer", up = pose === "flex" || cheer;
   // legs, shoes, shorts
   g.both((m, d) => {
     g.oval(m(35.5), 71, 2.8, 6.5, S).oval(m(35), 79, 4, 2.6, "#ef5b4f").rect(m(35) - 4, 80, 8, 1.4, "#ffffff");
@@ -332,10 +344,23 @@ function drawMascot(pose, mood, bulk) {
   g.poly([[30.5, 57], [49.500, 57], [50, 68.500], [41.500, 68.500], [40, 64], [38.500, 68.500], [30, 68.500]], "#4a6fd0", 45).rect(30.5, 56.500, 19, 2.2, "#ffd257");
   // back and waist
   g.poly([[21, 30], [59, 30], [59, 37], [55, 45], [49, 57], [31, 57], [25, 45], [21, 37]].map(([x, y]) => [y < 50 ? out(x) : x, y]), S, 52);
-  g.both(m => {
-    const E = (x, y, rx, ry, c = S) => g.oval(m(out(x)), y, rx * fat, ry * fat, c);
+  g.both((m, d) => {
+    const E = (x, y, rx, ry, c = S) => g.oval(m(out(x)), y, rx * fat, ry * fat, c), T = (x, y, rx, ry, a) => g.tilt(m(out(x)), y, rx * fat, ry * fat, a * d, S);
     E(31, 28.500 - bulk * 2, 9, 4.500 + bulk);
-    if (up) {
+    if (pose === "egypt") {
+      // one forearm up, one down, flat hands
+      const y = d > 0 ? 1 : -1, hand = 32 - y * 20.500;
+      E(6.500, hand, 6, 2.300); E(8, hand + y * 2, 1.300, 2.400); E(10.500, 32 - y * 11, 4.300, 9.500);
+      E(12.500, 33, 7.500, 5.500); E(20.500, 32, 7.300, 7);
+    } else if (pose === "archer") {
+      if (d > 0) {
+        T(8.500, 18, 8.500, 4.300, 52); T(14, 26, 8.500, 6, 45); E(20.500, 32, 7.300, 7); E(5, 12, 4.600, 4.400);
+        for (const y of [-1.500, .500, 2.500]) g.rect(m(out(5.500)) - 1.500, 12 + y, 3, .5, D);
+      }
+      else { E(12.500, 33, 8.500, 6.300); E(20.500, 33, 7.300, 7); }
+    } else if (pose === "crab") {
+      E(31, 27.500 - bulk * 2, 9.500, 5.500); E(12.500, 40.500, 6.300, 9); E(19.500, 33, 8, 7.500);
+    } else if (up) {
       E(5.500, cheer ? 20 : 22, 4.400, cheer ? 11 : 9.500);
       E(12.500, 34, 8, 5); E(12, 29.500, 7, 6.500); E(20.500, 32, 7.300, 7);
       E(8, cheer ? 9 : 12, 4.600, 4.400);
@@ -349,6 +374,13 @@ function drawMascot(pose, mood, bulk) {
     for (const y of [45.500, 49.700, 53.900]) { g.oval(m(36.600), y + .6, 3.300, 2.100, D).oval(m(36.600), y, 3.300, 2.100, S); g.oval(m(36.600) - 1, y - .7, 1.200, .5, "#ffe3c9"); }
   });
   g.rect(39.700, 31, .6, 25, D);
+  // forearms that come in front of the chest
+  g.both((m, d) => {
+    const X = x => m(out(x)), arm = (x, y, rx, ry, a) => g.tilt(X(x), y + .7, rx * fat + .5, ry * fat + .5, a * d, "#a86f4b").tilt(X(x), y, rx * fat, ry * fat, a * d, S);
+    const fist = (x, y) => { g.oval(X(x), y, 4.400 * fat + .5, 4.200 * fat + .5, "#a86f4b").oval(X(x), y, 4.400 * fat, 4.200 * fat, S); for (const k of [-1.500, 0, 1.500]) g.rect(X(x) - 1.500, y + k, 3, .5, D); };
+    if (pose === "archer" && d < 0) { arm(14.500, 28.500, 9.500, 4.200, -10); fist(24.500, 27); }
+    if (pose === "crab") { arm(21, 50, 10, 4.700, 18); fist(32, 53); }
+  });
   // hair behind, neck, head
   g.oval(40, 13.500, 11.500, 12.500, HAIR).rect(28.500, 13, 23, 15.500, HAIR);
   for (const x of [30, 31.700, 48, 49.700]) g.rect(x, 13, .5, 14.500, x < 40 ? "#a3693f" : "#5a3319");

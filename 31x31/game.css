@@ -44,8 +44,8 @@ h2 { margin: 0 0 .6rem; font-size: 1.8rem; font-weight: 400; line-height: 1.2; }
 .signature { position: absolute; bottom: 66px; left: 50%; width: min(370px, 100%); height: auto; transform: translateX(-50%); }
 @keyframes breathe { 50% { transform: scale(1.012, 1.02); } }
 .arena:has(.pushup)::before { width: 290px; }
-/* the letters stand behind him. fists on the hips: they go down beside the legs. push-ups: one piece */
-.arena:has(.hips) .signature { bottom: calc(28px - 20px * var(--bulk, 0)); }
+/* the letters stand behind him. hands down: they go down beside the legs. push-ups: one piece */
+.arena:has(.hips, .crab, .egypt) .signature { bottom: calc(28px - 20px * var(--bulk, 0)); }
 .arena .whole, .arena:has(.pushup) .signature { display: none; }
 .arena:has(.pushup) .whole { display: block; bottom: 98px; left: 54%; width: min(310px, 88%); }
 

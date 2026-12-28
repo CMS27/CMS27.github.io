@@ -1,4 +1,4 @@
-import { AVATARS, avatarURL, mascotURL, mascotWidth, pushupURL, starURL, starSize } from "./sprites.js";
+import { AVATARS, avatarURL, mascotURL, mascotWidth, POSES, pushupURL, starURL, starSize } from "./sprites.js";
 import { DAYS, GOAL, PLAN_B, PLAN_B_MAX, EXCUSES, today, summary, badge, coachBulk, RIVAL, RIVAL_REPS, rival } from "./rules.js";
 import { connect, demo, demoDay, goToDemoDay, restartDemo } from "./store.js";
 import { soundOn, setSound, click, push, win } from "./sound.js";
@@ -49,10 +49,12 @@ const group = () => humans().map(id => summaries[id]);
 
 function coach(mood) {
   const all = group(), bulk = coachBulk(all);
-  $("mascot").className = LOOKS[mood][0];
+  let [pose, face] = LOOKS[mood];
+  if (pose === "flex" && mood !== "hello") pose = POSES[(day - 1) % POSES.length];     // day done: a new pose every day
+  $("mascot").className = pose;
   $("mascot").style.width = mascotWidth(bulk) + "px";
   $("mascot").parentElement.style.setProperty("--bulk", bulk);     // bigger fists: the letters go a bit lower
-  $("mascot").src = mascotURL(...LOOKS[mood], bulk);
+  $("mascot").src = mascotURL(pose, face, bulk);
   $("fuel").textContent = `powered by ${all.reduce((sum, s) => sum + s.total, 0)} push-ups from the group. feed him.`;
   if (mood !== lastMood) $("speech").textContent = pick(LINES[mood]);
   lastMood = mood;
