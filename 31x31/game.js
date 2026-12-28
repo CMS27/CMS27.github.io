@@ -49,8 +49,9 @@ const group = () => humans().map(id => summaries[id]);
 
 function coach(mood) {
   const all = group(), bulk = coachBulk(all);
-  $("mascot").className = "";
+  $("mascot").className = LOOKS[mood][0];
   $("mascot").style.width = mascotWidth(bulk) + "px";
+  $("mascot").parentElement.style.setProperty("--bulk", bulk);     // bigger fists: the letters go a bit lower
   $("mascot").src = mascotURL(...LOOKS[mood], bulk);
   $("fuel").textContent = `powered by ${all.reduce((sum, s) => sum + s.total, 0)} push-ups from the group. feed him.`;
   if (mood !== lastMood) $("speech").textContent = pick(LINES[mood]);
@@ -362,5 +363,5 @@ async function begin() {
   // If the page stays open past midnight, move on to the new day.
   if (!demo) setInterval(() => { if (!busy && today() !== day) goToDay(today()); }, 30000);
 }
-drawLettering($("lettering"));
+drawLettering($("lettering"), true); drawLettering($("lettering-whole"));
 begin();
