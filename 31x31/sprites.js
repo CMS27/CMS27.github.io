@@ -118,12 +118,12 @@ function person(o) {
   return g.outline();
 }
 
-// Round face, tortoiseshell glasses, light stubble, a very serious mouth, a classic PSG shirt and a receding buzz cut.
+// Round face, tortoiseshell glasses, rosy cheeks, a big smile, a classic PSG shirt and a receding buzz cut.
 function buzzCut() {
   const g = new Grid(32, 32), skin = "#f6c3a2", dark = "#dc9c78", shell = "#6b3420", spot = "#b8662c", brow = "#a07452";
   g.oval(16, 34, 14.2, 9, "#1d2f6f").rect(13, 21, 6, 5, dark);
-  g.oval(16, 14.5, 9, 9.4, skin).oval(16, 17.8, 9.4, 6.6, skin);
-  g.both(m => g.oval(m(6.6), 15.6, 1.5, 2.4, skin).oval(m(6.7), 15.7, .6, 1.3, dark));
+  g.oval(16, 14.5, 9, 9.4, skin).oval(16, 17.2, 8.9, 7, skin);
+  g.both(m => g.oval(m(7), 15.4, 1.3, 2.1, skin).oval(m(6.9), 15.5, .5, 1.1, dark));
   // very short hair: thin on top, darker on the sides, receding at the temples
   g.fill(6, 4, 26, 14, (x, y) => {
     const u = Math.abs(x - 16), v = (y - 14.5) / 9.4;
@@ -131,19 +131,18 @@ function buzzCut() {
     const line = u < 3 ? 6.8 - u * .1 : u < 5.6 ? 6.5 + (u - 3) * .6 : 8 + (u - 5.6) * 4;      // the hairline
     return y > line ? null : u > 6.6 ? "#7d5f4a" : u > 4.2 ? "#94735b" : "#b08c72";
   });
-  // stubble along the jaw and above the lip
-  g.oval(16, 17.8, 9.4, 6.6, "#e3ae8d", (x, y) => y > 22.6 - (x - 16) ** 2 * .035).oval(16, 18.7, 2.6, .8, "#e3ae8d");
+  g.both(m => g.oval(m(9.9), 19, 1.7, 1.1, "#f7a59a"));      // cheeks
   g.rect(13, 24.6, 6, 1.2, dark);
-  // eyes: calm, with a heavy lid
+  // big bright eyes
   g.both(m => g.fill(m(11.9) - 4, 10, m(11.9) + 4, 18, (x, y) => Math.hypot((x - m(11.9)) / 3.7, (y - 14.3) / 3.4) < 1 ? shell : null).oval(m(11.9), 14.4, 2.9, 2.6, "#fbe3d2")
-    .oval(m(12), 14.6, 2.1, 1.35, WHITE).oval(m(12.1), 14.6, 1.05, 1.25, "#4a3327").oval(m(12.1) - .35, 14.2, .35, .35, WHITE)
-    .oval(m(12), 14.6, 2.2, 1.6, "#dfa582", (x, y) => y < 13.9)
+    .oval(m(12), 14.4, 2.3, 2.1, WHITE).oval(m(12.2), 14.5, 1.4, 1.7, "#6b4226").oval(m(12.2), 14.6, .8, 1.1, INK).oval(m(12.2) - .5, 13.8, .5, .55, WHITE).oval(m(12.2) + .5, 15.4, .25, .3, WHITE)
     .oval(m(9.3), 12.4, .55, .45, spot).oval(m(13.4), 11.4, .6, .35, spot).oval(m(8.7), 15.4, .4, .6, spot).oval(m(12.6), 17.3, .7, .35, spot));
   g.rect(15, 13.1, 2, .9, shell).rect(7.2, 13, 1.2, .9, shell).rect(23.6, 13, 1.2, .9, shell);
-  g.line(9.2, 9.6, 13.8, 9.9, .9, brow).line(21.9, 9.6, 17.3, 9.9, .9, brow);
-  // nose, then a closed mouth, slightly down at the corners
-  g.oval(16, 17.1, 1.6, 1.1, dark).oval(15.7, 16.7, 1, .7, "#fbd0b3");
-  g.oval(16, 20.7, 2.9, 1.2, "#d9807a").line(13, 20.7, 15.8, 20.2, .55, "#8d3b32").line(18.4, 20.7, 15.8, 20.2, .55, "#8d3b32");
+  g.both((m, d) => { const k = d > 0 ? 0 : -.8; g.line(m(9.3) + k, 9.9, m(11.2) + k, 9, .8, brow).line(m(11.2) + k, 9, m(13.6) + k, 9.4, .8, brow); });
+  // nose, then a wide smile with teeth
+  g.oval(16, 17, 1.4, .95, dark).oval(15.8, 16.7, .8, .55, "#fbd0b3");
+  g.oval(16, 19, 4.4, 3.7, "#8d3b32", (x, y) => y > 19).oval(16, 19, 3.8, 3.1, WHITE, (x, y) => y > 19.3 && y < 20.7).oval(16, 22, 1.7, .7, "#e8757a", (x, y) => y < 22.4);
+  g.both((m, d) => g.line(m(11.3) - (d > 0 ? 0 : .6), 18.4, m(11.9) - (d > 0 ? 0 : .6), 19.1, .6, dark));
   g.rect(10.75, 25.75, 10.5, 6.25, WHITE).rect(12.25, 25.5, 7.5, 6.5, "#e2203a").oval(16, 25.8, 4.6, 2.5, "#1d2f6f", (x, y) => y > 25.5).oval(16, 25.5, 3.6, 1.7, dark, (x, y) => y > 25);
   return g.outline();
 }
