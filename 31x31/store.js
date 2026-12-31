@@ -3,7 +3,7 @@ import { EXCUSES } from "./rules.js";
 
 // Offline demo, away from the real scores: ?demo starts on December 31 and moves on one day at a time
 // with the "next day" button; ?day=12 jumps to a day.
-const KEY = "31x31-demo-4", DAY = "31x31-demo-day", query = new URLSearchParams(location.search);
+const KEY = "31x31-demo-5", DAY = "31x31-demo-day", query = new URLSearchParams(location.search);
 export const demo = !firebaseConfig || query.has("demo") || query.has("day");
 export function demoDay() {
   let saved = null;
@@ -16,7 +16,7 @@ export function goToDemoDay(day) {
   query.delete("day");
 }
 export function restartDemo() {
-  try { for (const key of [KEY, DAY, "31x31-me-demo", "31x31-welcomed-demo"]) localStorage.removeItem(key); } catch (e) {}
+  try { for (const key of [KEY, DAY, "31x31-me-demo", "31x31-welcomed-demo", "31x31-bets-demo"]) localStorage.removeItem(key); } catch (e) {}
   location.href = "?demo";
 }
 
@@ -62,5 +62,9 @@ function demoPlayers() {
   };
   const all = { demo1: make("DEMO 1", "specs", 8, [4, 9]), demo2: make("DEMO 2", "cap", 12, [], 5), demo3: make("DEMO 3", "bike", 6, [2, 3, 7, 11]), demo4: make("DEMO 4", "nose", 10, [6]) };
   delete all.demo4.log.d3; all.demo4.swap = { d3: "30 squats" };
+  const bets = (streak, record, gain, total, last) => ({ streak, record, gain, total, last });
+  all.demo1.bets = bets("demo2", "demo4", "demo1", "demo2", "demo3");
+  all.demo2.bets = bets("demo2", "demo2", "demo3", "demo2", "demo1");
+  all.demo3.bets = bets("demo4", "demo1", "demo3", "demo4", "demo1");
   return all;
 }

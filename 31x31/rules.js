@@ -47,6 +47,34 @@ export function summary(player, day) {
 export const RIVAL = "lebron", RIVAL_REPS = 15;
 export const rival = { name: "LEBRON BOT", avatar: "lebron", start: RIVAL_REPS, joined: 1, log: Object.fromEntries(Array.from({ length: DAYS }, (_, i) => ["d" + (i + 1), RIVAL_REPS])) };
 
+// The leaderboard categories: title, score, and how the score is written.
+export const PRIZES = {
+  streak: ["longest streak", s => s.best, v => v + (v === 1 ? " day" : " days")],
+  record: ["most in a row", s => s.record, String],
+  gain: ["most improved", s => s.gain, v => "+" + v],
+  total: ["total push-ups", s => s.total, String],
+};
+
+// The bets: one player per category, plus who finishes last. They are placed on January 1 and lock at midnight in Paris.
+// The database rules use the same moment and the same names.
+export const BETS = { ...Object.fromEntries(Object.entries(PRIZES).map(([key, [title]]) => [key, title])), last: "who finishes last" };
+export const BETS_CLOSE = Date.UTC(YEAR, 0, 1, 23);
+
+// Who is winning each bet, from { player id: summary } without the bot. Players who are level all win.
+// Last: fewest days done, then smallest best set. Nobody wins a category while all scores are 0, nor is anyone last if everyone is level.
+export function betWinners(sums) {
+  const ids = Object.keys(sums), won = {};
+  for (const [key, [, score]] of Object.entries(PRIZES)) {
+    const top = Math.max(0, ...ids.map(id => score(sums[id])));
+    won[key] = top ? ids.filter(id => score(sums[id]) === top) : [];
+  }
+  const rank = id => sums[id].done * 1000 + sums[id].record, low = Math.min(...ids.map(rank));
+  won.last = ids.filter(id => rank(id) === low);
+  if (won.last.length === ids.length) won.last = [];
+  return won;
+}
+export const betPoints = (bets, won) => Object.keys(BETS).filter(key => won[key].includes(bets?.[key])).length;
+
 // How big the coach is, from 0 (ripped) to 1 (absurd), in 8 steps. He grows with the group's push-ups per player,
 // and reaches full size when that average hits 450, around January 27 for a player who started at 6.
 export const coachBulk = all => all.length ? Math.min(8, Math.floor(all.reduce((sum, s) => sum + s.total, 0) / all.length / 450 * 8)) / 8 : 0;

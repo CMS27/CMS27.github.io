@@ -17,6 +17,9 @@
         "log": {
           "$day": { ".validate": "$day.matches(/^d([1-9]|[12][0-9]|3[01])$/) && newData.isNumber() && newData.val() >= 1 && newData.val() <= 500" }
         },
+        "bets": {
+          "$bet": { ".validate": "$bet.matches(/^(streak|record|gain|total|last)$/) && newData.isString() && (newData.val() === data.val() || (now < 1798844400000 && root.child('players').hasChild(newData.val()) && !($bet === 'last' && newData.val() === $id)))" }
+        },
         "$other": { ".validate": false }
       }
     }

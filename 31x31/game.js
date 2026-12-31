@@ -1,5 +1,5 @@
 import { AVATARS, avatarURL, mascotURL, mascotWidth, POSES, pushupURL, starURL, starSize } from "./sprites.js";
-import { DAYS, GOAL, PLAN_B, PLAN_B_MAX, EXCUSES, today, summary, badge, coachBulk, RIVAL, RIVAL_REPS, rival } from "./rules.js";
+import { DAYS, GOAL, PLAN_B, PLAN_B_MAX, EXCUSES, today, summary, badge, coachBulk, RIVAL, RIVAL_REPS, rival, PRIZES, BETS, BETS_CLOSE, betWinners, betPoints } from "./rules.js";
 import { connect, demo, demoDay, goToDemoDay, restartDemo } from "./store.js";
 import { soundOn, setSound, click, push, win } from "./sound.js";
 import { drawLettering } from "./lettering.js";
@@ -67,6 +67,7 @@ function render() {
   $("today").hidden = !me;
   if (!busy) me ? renderToday(me, summaries[meId]) : renderJoin();
   renderHud(me, summaries[meId]);
+  renderBets();
   renderLeaders();
   renderBoard();
 }
@@ -183,16 +184,9 @@ function renderBoard() {
   $("copy").hidden = day < 1 || !humans().length;
 }
 
-const PRIZES = [
-  ["longest streak", s => s.best, v => v + (v === 1 ? " day" : " days")],
-  ["most in a row", s => s.record, String],
-  ["most improved", s => s.gain, v => "+" + v],
-  ["total push-ups", s => s.total, String],
-];
-
 // Top three in each category. Equal scores share the same place.
 function renderLeaders() {
-  $("leaders").replaceChildren(...PRIZES.map(([title, score, words]) => {
+  $("leaders").replaceChildren(...Object.values(PRIZES).map(([title, score, words]) => {
     const card = el("div", "prize"), list = el("ol");
     const all = Object.keys(players).map(id => ({ id, value: score(summaries[id]) })).filter(e => e.value > 0).sort((a, b) => b.value - a.value);
     for (const e of all.slice(0, 3)) {
@@ -203,6 +197,68 @@ function renderLeaders() {
     card.append(el("h3", "", title), all.length ? list : el("p", "", "up for grabs"));
     return card;
   }));
+}
+
+// The bets. Open on January 1, hidden from the others until midnight in Paris, then shown with a live ranking.
+const betsOpen = () => day === 1 && (demo || Date.now() < BETS_CLOSE);
+let betsWereOpen = false;
+
+// Anyone can tap any profile, so a bet only shows on the phone that placed it. Elsewhere it is counted, not shown.
+const MY_BETS = demo ? "31x31-bets-demo" : "31x31-bets";
+let myBets = [];
+try { myBets = JSON.parse(localStorage.getItem(MY_BETS)) || []; } catch (e) {}
+const placedHere = key => myBets.includes(meId + " " + key);
+function rememberBet(key) {
+  if (!placedHere(key)) myBets.push(meId + " " + key);
+  try { localStorage.setItem(MY_BETS, JSON.stringify(myBets)); } catch (e) {}
+}
+
+function renderBets() {
+  const open = betsWereOpen = betsOpen(), me = players[meId], ids = humans(), focused = document.activeElement?.id, placed = Object.keys(BETS).filter(key => players[me?.bets?.[key]]);
+  $("bets-title").textContent = open ? "place your bets" : day < 1 ? "the bets" : day > DAYS ? "the bets: final results" : "best bettor";
+  $("bets-text").textContent = day < 1 ? "bets open on january 1, for one day only. who wins each category, and who finishes last?"
+    : !open ? (day > DAYS ? "one point for each right bet." : "one point for each right bet, if january ended now. winning bets are in green.")
+    : !me ? "sign up or tap your profile first, then bet on your friends."
+    : ids.length < 2 ? "you're alone here. bets need at least two players."
+    : `one point for each right bet. secret until midnight (paris time), and you can change your mind until then. ${placed.length} of 5 placed.` + (placed.some(key => !placedHere(key)) ? " bets placed on another phone stay hidden here." : "");
+  $("bets-list").className = open ? "slips" : "bettors";
+  $("bets-list").replaceChildren(...day < 1 ? [] : !open ? bettors(ids) : me && ids.length > 1 ? Object.entries(BETS).map(([key, title]) => slip(key, title, me, ids)) : []);
+  if (focused?.startsWith("bet-")) $(focused)?.focus();
+}
+
+// One question: tap a player to bet on them. Nobody can bet on themselves to finish last: too easy to arrange.
+function slip(key, title, me, ids) {
+  const box = el("div", "slip"), options = el("div", "options");
+  options.setAttribute("role", "group"); options.setAttribute("aria-label", title);
+  options.append(...ids.filter(id => key !== "last" || id !== meId).map(id => {
+    const button = el("button", "profile"), chosen = me.bets?.[key] === id && placedHere(key);
+    button.type = "button"; button.id = `bet-${key}-${id}`;
+    button.setAttribute("aria-pressed", chosen);
+    button.append(face(players[id].avatar, summaries[id]), el("span", "", players[id].name));
+    button.onclick = () => { if (!betsOpen()) return render(); click(); rememberBet(key); save({ ["bets/" + key]: id }); };
+    return button;
+  }));
+  box.append(el("h3", "", title), options);
+  return box;
+}
+
+// Everyone's bets, best bettor first.
+function bettors(ids) {
+  const won = betWinners(Object.fromEntries(ids.map(id => [id, summaries[id]])));
+  const all = ids.filter(id => Object.keys(BETS).some(key => players[players[id].bets?.[key]])).map(id => ({ id, points: betPoints(players[id].bets, won) })).sort((a, b) => b.points - a.points);
+  if (!all.length) return [el("p", "", "nobody placed a bet. cowards.")];
+  return all.map(({ id, points }) => {
+    const p = players[id], place = all.filter(o => o.points > points).length + 1;
+    const row = el("div", "bettor place" + place), who = el("div", "who"), picks = el("div", "picks");
+    who.append(el("span", "medal", place), face(p.avatar, summaries[id]), el("b", "", p.name), el("span", "score", points + (points === 1 ? " point" : " points")));
+    picks.append(...Object.entries(BETS).map(([key, title]) => {
+      const on = players[p.bets[key]], right = !!on && won[key].includes(p.bets[key]), box = el("div", "pick" + (right ? " right" : ""));
+      box.append(el("small", "", title), el("b", "", (right ? "✓ " : "") + (on ? on.name : "no bet")));
+      return box;
+    }));
+    row.append(who, picks);
+    return row;
+  });
 }
 
 async function save(changes, id = meId) {
@@ -363,7 +419,7 @@ async function begin() {
   if (demo) showDemoDay();
   store.watch(all => { players = { ...clean(all), [RIVAL]: rival }; render(); }, () => notice("lost contact with the scoreboard. reload the page."));
   // If the page stays open past midnight, move on to the new day.
-  if (!demo) setInterval(() => { if (!busy && today() !== day) goToDay(today()); }, 30000);
+  if (!demo) setInterval(() => { if (busy) return; if (today() !== day) goToDay(today()); else if (betsOpen() !== betsWereOpen) render(); }, 30000);
 }
 drawLettering($("lettering"), true); drawLettering($("lettering-whole"));
 begin();

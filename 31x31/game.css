@@ -153,6 +153,28 @@ summary:focus-visible { outline: 4px solid #2b4fa8; outline-offset: 4px; }
 .place1 .medal { background: #ffd257; } .place2 .medal { background: #dfe3ec; }
 .score { white-space: nowrap; }
 
+/* bets */
+#bets { margin-bottom: 2rem; }
+#bets p { margin: 0; }
+#bets h3 { margin: 0 0 .5rem; font: 400 1.25rem/1.2 var(--title); }
+#bets-list { display: grid; gap: 1rem; margin-top: 1rem; }
+#bets-list:empty { display: none; }
+.slips { grid-template-columns: repeat(auto-fit, minmax(min(19rem, 100%), 1fr)); }
+.slip { padding: .8rem; border-radius: 14px; background: #f1ebfa; }
+.options { display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 8px; }
+.options .profile { background: #fff; }
+.options .profile[aria-pressed=true] { background: #a5ebbf; outline: 4px solid #3a8f60; outline-offset: -1px; }
+.options .profile:focus-visible { outline: 4px solid #2b4fa8; outline-offset: 2px; }
+.bettor { display: grid; grid-template-columns: 19rem 1fr; gap: .6rem 1rem; align-items: center; padding-top: 1rem; border-top: 2px dashed #cfc3dd; }
+.bettor .face { width: 52px; }
+.bettor .who b { flex: 1; min-width: 0; }
+.picks { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.pick { min-width: 0; padding: .35rem .6rem; border: 2px solid #cfc3dd; border-radius: 9px; background: #fff; }
+.pick small { display: block; font-size: .85rem; line-height: 1.2; }
+.pick b { display: block; overflow: hidden; text-overflow: ellipsis; font-weight: 600; font-size: 1rem; }
+.pick.right { background: #c9f3d8; border-color: #3a8f60; color: #14502f; }
+@media (max-width: 60rem) { .bettor { grid-template-columns: 1fr; } .picks { grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); } }
+
 /* streak badges: a metal border around the avatar */
 .face, #gallery img { background: var(--bg); }
 .face.bronze { --metal: #8a4a1f, #f0b27a 30%, #b5682f 55%, #ffd2a6 75%, #7c3f18; }
