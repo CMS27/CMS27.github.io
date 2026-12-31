@@ -57,7 +57,7 @@ export const PRIZES = {
 
 // The bets: one player per category, plus who finishes last. They are placed on January 1 and lock at midnight in Paris.
 // The database rules use the same moment and the same names.
-export const BETS = { ...Object.fromEntries(Object.entries(PRIZES).map(([key, [title]]) => [key, title])), last: "who finishes last" };
+export const BETS = { ...Object.fromEntries(Object.entries(PRIZES).map(([key, [title]]) => [key, title])), last: "last overall (fewest days done)" };
 export const BETS_CLOSE = Date.UTC(YEAR, 0, 1, 23);
 
 // Who is winning each bet, from { player id: summary } without the bot. Players who are level all win.

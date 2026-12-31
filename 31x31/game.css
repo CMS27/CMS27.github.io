@@ -155,6 +155,7 @@ summary:focus-visible { outline: 4px solid #2b4fa8; outline-offset: 4px; }
 
 /* bets */
 #bets { margin-bottom: 2rem; }
+#bets.results { margin: 2rem 0 0; }
 #bets p { margin: 0; }
 #bets h3 { margin: 0 0 .5rem; font: 400 1.25rem/1.2 var(--title); }
 #bets-list { display: grid; gap: 1rem; margin-top: 1rem; }

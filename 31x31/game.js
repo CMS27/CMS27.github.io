@@ -215,8 +215,11 @@ function rememberBet(key) {
 
 function renderBets() {
   const open = betsWereOpen = betsOpen(), me = players[meId], ids = humans(), focused = document.activeElement?.id, placed = Object.keys(BETS).filter(key => players[me?.bets?.[key]]);
+  // near the top while there is something to do, at the very bottom once it is only results
+  const box = $("bets"), main = box.parentElement, results = !open && day >= 1;
+  if (results !== box.classList.contains("results")) { box.classList.toggle("results", results); main.insertBefore(box, results ? null : main.querySelector(".board")); }
   $("bets-title").textContent = open ? "place your bets" : day < 1 ? "the bets" : day > DAYS ? "the bets: final results" : "best bettor";
-  $("bets-text").textContent = day < 1 ? "bets open on january 1, for one day only. who wins each category, and who finishes last?"
+  $("bets-text").textContent = day < 1 ? "bets open on january 1, for one day only. who wins each category, and who finishes last overall?"
     : !open ? (day > DAYS ? "one point for each right bet." : "one point for each right bet, if january ended now. winning bets are in green.")
     : !me ? "sign up or tap your profile first, then bet on your friends."
     : ids.length < 2 ? "you're alone here. bets need at least two players."
