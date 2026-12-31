@@ -93,12 +93,11 @@ class Grid {
 const SKIN = "#f5c39a", SKIN_D = "#d99a6c", WHITE = "#fff";
 
 function person(o) {
-  const g = new Grid(32, 32), skin = o.skin || SKIN, dark = o.skinD || SKIN_D, rx = o.chubby ? 9 : 7.5;
-  g.oval(16, 34, o.chubby ? 14.2 : 12, 9, o.shirt || "#e8443a");
+  const g = new Grid(32, 32), skin = o.skin || SKIN, dark = o.skinD || SKIN_D, rx = 7.5;
+  g.oval(16, 34, 12, 9, o.shirt || "#e8443a");
   if (o.long) g.rect(7, 8, 18, 19, o.hair);
   g.rect(13, 21, 6, 5, dark);
   g.oval(16, 14.5, rx, 9, skin);
-  if (o.chubby) g.oval(16, 17.8, 9.3, 6.3, skin).rect(13, 25, 6, 1, dark);
   if (!o.long) g.both((m, d) => g.rect(d > 0 ? 16 - Math.round(rx) - 1 : 15 + Math.round(rx), 14, 2, 4, skin));
   if (o.beard) g.oval(16, 14.5, rx, 9, o.beard, o.lightBeard ? (x, y) => y > 22.2 - (x - 16) ** 2 * .13 : (x, y) => y > 18.4);
   if (o.short) g.oval(16, 9, rx + .5, 6, o.hair, (x, y) => y < 9 || ((x < 10 || x > 21) && y < 13)).rect(11, 3, 9, 2, o.hair);
@@ -116,6 +115,36 @@ function person(o) {
   if (o.mouth === "grin") g.rect(11, 18, 10, 4, INK).rect(12, 19, 8, 2, WHITE).rect(11, 18, 1, 1, skin).rect(20, 18, 1, 1, skin);
   else g.oval(16, 19.8, 3, 1.8, "#8d3b32", (x, y) => y > 20);
   if (o.extra) o.extra(g);
+  return g.outline();
+}
+
+// Round face, tortoiseshell glasses, light stubble, a very serious mouth, a classic PSG shirt and a receding buzz cut.
+function buzzCut() {
+  const g = new Grid(32, 32), skin = "#f6c3a2", dark = "#dc9c78", shell = "#6b3420", spot = "#b8662c", brow = "#a07452";
+  g.oval(16, 34, 14.2, 9, "#1d2f6f").rect(13, 21, 6, 5, dark);
+  g.oval(16, 14.5, 9, 9.4, skin).oval(16, 17.8, 9.4, 6.6, skin);
+  g.both(m => g.oval(m(6.6), 15.6, 1.5, 2.4, skin).oval(m(6.7), 15.7, .6, 1.3, dark));
+  // very short hair: thin on top, darker on the sides, receding at the temples
+  g.fill(6, 4, 26, 14, (x, y) => {
+    const u = Math.abs(x - 16), v = (y - 14.5) / 9.4;
+    if ((u / 9) ** 2 + v * v > 1) return null;
+    const line = u < 3 ? 6.8 - u * .1 : u < 5.6 ? 6.5 + (u - 3) * .6 : 8 + (u - 5.6) * 4;      // the hairline
+    return y > line ? null : u > 6.6 ? "#7d5f4a" : u > 4.2 ? "#94735b" : "#b08c72";
+  });
+  // stubble along the jaw and above the lip
+  g.oval(16, 17.8, 9.4, 6.6, "#e3ae8d", (x, y) => y > 22.6 - (x - 16) ** 2 * .035).oval(16, 18.7, 2.6, .8, "#e3ae8d");
+  g.rect(13, 24.6, 6, 1.2, dark);
+  // eyes: calm, with a heavy lid
+  g.both(m => g.fill(m(11.9) - 4, 10, m(11.9) + 4, 18, (x, y) => Math.hypot((x - m(11.9)) / 3.7, (y - 14.3) / 3.4) < 1 ? shell : null).oval(m(11.9), 14.4, 2.9, 2.6, "#fbe3d2")
+    .oval(m(12), 14.6, 2.1, 1.35, WHITE).oval(m(12.1), 14.6, 1.05, 1.25, "#4a3327").oval(m(12.1) - .35, 14.2, .35, .35, WHITE)
+    .oval(m(12), 14.6, 2.2, 1.6, "#dfa582", (x, y) => y < 13.9)
+    .oval(m(9.3), 12.4, .55, .45, spot).oval(m(13.4), 11.4, .6, .35, spot).oval(m(8.7), 15.4, .4, .6, spot).oval(m(12.6), 17.3, .7, .35, spot));
+  g.rect(15, 13.1, 2, .9, shell).rect(7.2, 13, 1.2, .9, shell).rect(23.6, 13, 1.2, .9, shell);
+  g.line(9.2, 9.6, 13.8, 9.9, .9, brow).line(21.9, 9.6, 17.3, 9.9, .9, brow);
+  // nose, then a closed mouth, slightly down at the corners
+  g.oval(16, 17.1, 1.6, 1.1, dark).oval(15.7, 16.7, 1, .7, "#fbd0b3");
+  g.oval(16, 20.7, 2.9, 1.2, "#d9807a").line(13, 20.7, 15.8, 20.2, .55, "#8d3b32").line(18.4, 20.7, 15.8, 20.2, .55, "#8d3b32");
+  g.rect(10.75, 25.75, 10.5, 6.25, WHITE).rect(12.25, 25.5, 7.5, 6.5, "#e2203a").oval(16, 25.8, 4.6, 2.5, "#1d2f6f", (x, y) => y > 25.5).oval(16, 25.5, 3.6, 1.7, dark, (x, y) => y > 25);
   return g.outline();
 }
 
@@ -296,8 +325,7 @@ const creature = fn => { const g = new Grid(32, 32); fn(g); return g.outline(); 
 export const AVATARS = {
   clem: { bg: "#7ed3a5", art: () => person({ long: true, hair: HAIR, beard: STUBBLE, lightBeard: true, brows: "#54301a", shirt: "#26304f",
     extra: g => g.rect(13, 25, 6, 2, WHITE).rect(15, 26, 2, 6, "#1f7a4d") }) },
-  specs: { bg: "#ffd35c", art: () => person({ chubby: true, glasses: true, shirt: "#1d2f6f",      // classic PSG shirt
-    extra: g => g.rect(12, 6, 3, 1, "#ffe6cf").rect(10.75, 25.75, 10.5, 6.25, WHITE).rect(12.25, 25.5, 7.5, 6.5, "#e2203a").oval(16, 25.8, 4.6, 2.5, "#1d2f6f", (x, y) => y > 25.5).oval(16, 25.5, 3.6, 1.7, SKIN_D, (x, y) => y > 25) }) },
+  specs: { bg: "#ffd35c", art: buzzCut },
   cap: { bg: "#ff9d5c", art: capFan },
   bike: { bg: "#8fd8ff", art: cyclist },
   nose: { bg: "#c7a6ff", art: longNose },
