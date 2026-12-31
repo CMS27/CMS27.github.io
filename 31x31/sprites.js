@@ -296,7 +296,8 @@ const creature = fn => { const g = new Grid(32, 32); fn(g); return g.outline(); 
 export const AVATARS = {
   clem: { bg: "#7ed3a5", art: () => person({ long: true, hair: HAIR, beard: STUBBLE, lightBeard: true, brows: "#54301a", shirt: "#26304f",
     extra: g => g.rect(13, 25, 6, 2, WHITE).rect(15, 26, 2, 6, "#1f7a4d") }) },
-  specs: { bg: "#ffd35c", art: () => person({ chubby: true, glasses: true, shirt: "#5b6ee1", extra: g => g.rect(12, 6, 3, 1, "#ffe6cf") }) },
+  specs: { bg: "#ffd35c", art: () => person({ chubby: true, glasses: true, shirt: "#1d2f6f",      // classic PSG shirt
+    extra: g => g.rect(12, 6, 3, 1, "#ffe6cf").rect(10.75, 25.75, 10.5, 6.25, WHITE).rect(12.25, 25.5, 7.5, 6.5, "#e2203a").oval(16, 25.8, 4.6, 2.5, "#1d2f6f", (x, y) => y > 25.5).oval(16, 25.5, 3.6, 1.7, SKIN_D, (x, y) => y > 25) }) },
   cap: { bg: "#ff9d5c", art: capFan },
   bike: { bg: "#8fd8ff", art: cyclist },
   nose: { bg: "#c7a6ff", art: longNose },
