@@ -1,0 +1,16 @@
+{
+  "id": "/31x31/",
+  "name": "31 x 31 by AlphaPacing",
+  "short_name": "31 x 31",
+  "description": "31 days. 31 push-ups. no excuses.",
+  "start_url": "/31x31/",
+  "scope": "/31x31/",
+  "display": "standalone",
+  "background_color": "#ffe5d6",
+  "theme_color": "#ffe5d6",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-round-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
